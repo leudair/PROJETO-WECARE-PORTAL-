@@ -56,7 +56,7 @@ export function PagamentosLinks({
   const lista: PagamentoLinkItem[] = aba === "aprovados" ? dados.aprovados : aba === "nao_aprovados" ? dados.nao_aprovados : [];
   const total = aba === "aprovados" ? dados.aprovados_qtd : dados.nao_aprovados_qtd;
 
-  function botao(qual: Aba, titulo: string, qtd: number, valor: number, cor: string, detalhe: string) {
+  function botao(qual: Aba, titulo: string, qtd: number, valor: number, cor: string, um: string, varios: string, detalhe: string) {
     const ativo = aba === qual;
     return (
       <button
@@ -68,7 +68,7 @@ export function PagamentosLinks({
         <p className="text-xs font-semibold uppercase tracking-wide text-muted">{titulo}</p>
         <p className={`mt-2 text-2xl font-bold tabular-nums ${qtd > 0 ? cor : "text-foreground"}`}>{moeda(valor)}</p>
         <p className="mt-1 text-xs text-muted">
-          {qtd} {qtd === 1 ? "pagamento" : "pagamentos"} · {detalhe}
+          {qtd} {qtd === 1 ? um : varios} · {detalhe}
         </p>
         <p className="mt-2 text-xs font-medium text-primary">{ativo ? "Fechar lista" : "Ver lista"}</p>
       </button>
@@ -91,13 +91,15 @@ export function PagamentosLinks({
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {botao("aprovados", "Pagamentos aprovados", dados.aprovados_qtd, dados.aprovados_valor, "text-green-400", "clientes que pagaram o link")}
+        {botao("aprovados", "Pagamentos aprovados", dados.aprovados_qtd, dados.aprovados_valor, "text-green-400", "pagamento", "pagamentos", "clientes que pagaram o link")}
         {botao(
           "nao_aprovados",
           "Pagamentos não aprovados",
           dados.nao_aprovados_qtd,
           dados.nao_aprovados_valor,
           "text-red-400",
+          "cliente",
+          "clientes",
           "pediram o link e não pagaram",
         )}
       </div>
@@ -119,7 +121,7 @@ export function PagamentosLinks({
             <ul className="divide-y divide-border text-sm">
               {lista.map((item) => (
                 <li key={item.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2">
-                  <span className="min-w-0 flex-1 truncate text-foreground">{telefone(item.cliente_telefone)}</span>
+                  <span className="w-full font-medium text-foreground sm:w-auto sm:flex-1">{telefone(item.cliente_telefone)}</span>
                   <span className="text-xs text-muted">
                     {aba === "aprovados" ? "Pagou" : "Pediu"} {dataHora(item.quando)}
                     {item.tipo && FORMA[item.tipo] ? ` · ${FORMA[item.tipo]}` : ""}
