@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
-import type { ContagemCores, ContatoCor, CorContato, Database, LembretesTelegram, PortalResumo } from "@/lib/supabase/database.types";
+import type { ContagemCores, ContatoCor, CorContato, Database, LembretesTelegram, PagamentosLinks, PortalResumo } from "@/lib/supabase/database.types";
 import { todayInSaoPaulo } from "@/lib/date";
 
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
@@ -170,6 +170,15 @@ export async function vendedoras(): Promise<Profile[]> {
 
 // Cards de lembrete do Telegram (recebidos, abertos, "Ja chamei").
 // null = funcao do banco ainda nao existe ou ela nao esta no cadastro do bot.
+// null = funcao do banco ainda nao existe (migration 0016 nao aplicada) ou a
+// pessoa nao esta ligada a um codigo de vendedora. A tela so esconde o bloco.
+export async function pagamentosLinks(profileId: string, de: string, ate: string, limite = 100): Promise<PagamentosLinks | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("portal_pagamentos_links", { p_profile: profileId, p_de: de, p_ate: ate, p_limite: limite });
+  if (error) return null;
+  return data;
+}
+
 export async function lembretesTelegram(profileId: string, dias = 30, limite = 50): Promise<LembretesTelegram | null> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("portal_lembretes_telegram", { p_profile: profileId, p_dias: dias, p_limite: limite });
