@@ -7,10 +7,12 @@ import {
   expedientesDaVendedora,
   formatarHora,
   lembretesTelegram,
+  pagamentosLinks,
   relatoriosDaVendedora,
   resumoVendedora,
 } from "@/lib/data/portal";
 import { ResumoCards } from "@/components/resumo-cards";
+import { PagamentosLinks } from "@/components/pagamentos-links";
 import { TelegramLembretes } from "@/components/telegram-lembretes";
 import { AssinaturaForm } from "@/components/assinatura-form";
 import { gerenteAssinarAction } from "@/lib/actions/assinatura";
@@ -43,11 +45,12 @@ export default async function FichaVendedoraPage({
   const { data: profile } = await supabase.from("profiles").select("*").eq("id", id).maybeSingle();
   if (!profile) notFound();
 
-  const [resumo, expedientes, relatorios, telegram] = await Promise.all([
+  const [resumo, expedientes, relatorios, telegram, pagamentos] = await Promise.all([
     resumoVendedora(id, de, ate),
     expedientesDaVendedora(id, 15),
     relatoriosDaVendedora(id, 15),
     lembretesTelegram(id, 30, 200),
+    pagamentosLinks(id, de, ate, 300),
   ]);
   const siteUrl = getEmployeeSiteUrl(profile.full_name);
 
@@ -93,6 +96,8 @@ export default async function FichaVendedoraPage({
       ) : (
         <p className="text-sm text-muted">Não foi possível carregar os números.</p>
       )}
+
+      {pagamentos && <PagamentosLinks dados={pagamentos} titulo="Links de pagamento" />}
 
       {telegram && <TelegramLembretes dados={telegram} mostrarLista />}
 
