@@ -630,6 +630,15 @@ export async function listVendedorasComCrmOrganizado() {
   return codigos.map((codigo) => ({ codigo, nome: nomeByCodigo.get(codigo) ?? codigo }));
 }
 
+// Quadro do disparo de campanha no Telegram (cards enviados, abertos, chamados e o que falta).
+export async function resumoDisparoCampanha(codigoVendedora: string) {
+  await requireAdmin();
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("portal_disparo_campanha", { p_codigo: codigoVendedora });
+  if (error) throw error;
+  return data;
+}
+
 export async function resumoCrmVendedora(codigoVendedora: string) {
   await requireAdmin();
   const supabase = await createClient();

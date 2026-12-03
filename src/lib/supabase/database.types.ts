@@ -28,6 +28,30 @@ export interface LembretesTelegram {
   lista: LembreteTelegramItem[];
 }
 
+// Disparo de campanha no Telegram de uma vendedora (portal_disparo_campanha, so admin).
+export interface DisparoPais {
+  total: number;
+  enviados: number;
+  faltam: number;
+}
+
+export interface DisparoCampanha {
+  agenda_total: number;
+  brasil: DisparoPais;
+  eua: DisparoPais;
+  outros: DisparoPais;
+  cards: number;
+  na_fila: number;
+  enviados: number;
+  enviados_hoje: number;
+  abertos: number;
+  chamados: number;
+  chamados_hoje: number;
+  nao_conseguiu: number;
+  sem_acao: number;
+  ultimo_envio: string | null;
+}
+
 // Pagamentos dos links que a vendedora pediu ao Financeiro (portal_pagamentos_links).
 export interface PagamentoLinkItem {
   id: number;
@@ -536,6 +560,10 @@ export interface Database {
       portal_lembretes_telegram: {
         Args: { p_profile: string; p_dias?: number; p_limite?: number };
         Returns: LembretesTelegram | null;
+      };
+      portal_disparo_campanha: {
+        Args: { p_codigo: string };
+        Returns: DisparoCampanha | null;
       };
       portal_resumo_vendedora: { Args: { p_profile: string; p_de: string; p_ate: string }; Returns: PortalResumo };
       portal_pagamentos_links: {
