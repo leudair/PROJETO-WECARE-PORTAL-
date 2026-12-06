@@ -120,6 +120,42 @@ export async function getEmployeeFinancialHistory(employeeId: string) {
   };
 }
 
+// Resumo do mes inteiro, por funcionaria + total da empresa — usado no
+// relatorio em PDF que o financeiro manda pra contabilidade.
+export async function relatorioFinanceiroMensal(mesChave: string) {
+  await requireFinance();
+  const rows = await listFinancialEntries();
+
+  const doMes = rows.filter((r) => r.entry.week_start_date.slice(0, 7) === mesChave);
+
+  const porFuncionaria = new Map<
+    string,
+    { employeeName: string; faturamento: number; custoOperacional: number; custoAnuncios: number }
+  >();
+  for (const { entry, employeeName } of doMes) {
+    const acc = porFuncionaria.get(entry.employee_id) ?? { employeeName, faturamento: 0, custoOperacional: 0, custoAnuncios: 0 };
+    acc.faturamento += entry.faturamento;
+    acc.custoOperacional += entry.custo_operacional;
+    acc.custoAnuncios += entry.custo_anuncios;
+    porFuncionaria.set(entry.employee_id, acc);
+  }
+
+  const linhas = [...porFuncionaria.values()]
+    .map((acc) => ({ employeeName: acc.employeeName, breakdown: computeFinancials(acc) }))
+    .sort((a, b) => b.breakdown.faturamento - a.breakdown.faturamento);
+
+  const totais = linhas.reduce(
+    (acc, linha) => ({
+      faturamento: acc.faturamento + linha.breakdown.faturamento,
+      custoOperacional: acc.custoOperacional + linha.breakdown.custoOperacional,
+      custoAnuncios: acc.custoAnuncios + linha.breakdown.custoAnuncios,
+    }),
+    { faturamento: 0, custoOperacional: 0, custoAnuncios: 0 },
+  );
+
+  return { mesChave, linhas, totalBreakdown: computeFinancials(totais) };
+}
+
 export const FinancialEntrySchema = z
   .object({
     employeeId: z.uuid(),

@@ -21,6 +21,7 @@ export default async function FinanceiroPage() {
   // mes, e' o que da pra bater o olho e achar quem mais gasta.
   const now = new Date();
   const currentMonthKey = `${now.getFullYear()}-${now.getMonth()}`;
+  const currentMonthKeyPadded = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
   const monthLabel = `${MONTH_NAMES[now.getMonth()].toLowerCase()} de ${now.getFullYear()}`;
 
   const monthlyTotalsByEmployee = new Map<string, { employeeName: string; faturamento: number; custoOperacional: number }>();
@@ -64,6 +65,12 @@ export default async function FinanceiroPage() {
         action={
           <>
             <CustoRankingButton entries={custoRanking} alertThreshold={CUSTO_OPERACIONAL_ALERT_PCT} monthLabel={monthLabel} />
+            <a
+              href={`/api/financeiro/relatorio-pdf?mes=${currentMonthKeyPadded}`}
+              className="rounded-lg border border-white/10 bg-gradient-to-b from-surface-2 to-surface px-4 py-2.5 text-sm font-semibold text-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] transition hover:from-surface hover:to-surface-2"
+            >
+              📄 PDF do mês
+            </a>
             <Link
               href="/financeiro/mensal"
               className="rounded-lg border border-white/10 bg-gradient-to-b from-surface-2 to-surface px-4 py-2.5 text-sm font-semibold text-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] transition hover:from-surface hover:to-surface-2"
