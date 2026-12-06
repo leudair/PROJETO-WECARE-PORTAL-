@@ -1,7 +1,7 @@
 import { requireFinance } from "@/lib/data/auth";
 import { logout } from "@/app/logout-action";
 import { Sidebar, type SidebarNavItem } from "@/components/sidebar";
-import { AiIcon, CrmIcon, MeetingIcon, OverviewIcon, EmployeesIcon, FinanceIcon, RadarIcon, SiteIcon, TelegramIcon } from "@/components/icons";
+import { AiIcon, DocumentsIcon, MeetingIcon, OverviewIcon, EmployeesIcon, FinanceIcon, RadarIcon, SiteIcon, TelegramIcon } from "@/components/icons";
 import { getEmployeeAiUrl, getEmployeeSiteUrl } from "@/lib/employee-site";
 
 const ROLE_LABEL: Record<string, string> = {
@@ -19,6 +19,12 @@ export default async function FinanceLayout({ children }: { children: React.Reac
   const navItems: SidebarNavItem[] = [
     ...(canSeeAdmin ? [{ href: "/admin", label: "Visão geral", icon: <OverviewIcon className="h-5 w-5" /> }] : []),
     { href: "/financeiro", label: "Financeiro", icon: <FinanceIcon className="h-5 w-5" />, matchPrefix: true },
+    {
+      href: "/financeiro/funcionarios",
+      label: "Documentos",
+      icon: <DocumentsIcon className="h-5 w-5" />,
+      matchPrefix: true,
+    },
     // "Mensagens" (funil de lead) em stand-by — ver (admin)/layout.tsx
     ...(canSeeAdmin
       ? [{ href: "/admin/employees", label: "Funcionários", icon: <EmployeesIcon className="h-5 w-5" /> }]
@@ -30,7 +36,6 @@ export default async function FinanceLayout({ children }: { children: React.Reac
     // Agente conectado na plataforma (selecionar clientes por criterio, ver vendas da IA, etc) — ainda nao existe.
     { href: "#", label: "Agente", icon: <AiIcon className="h-5 w-5" />, disabled: true },
     { href: "#", label: "Reunião", icon: <MeetingIcon className="h-5 w-5" />, disabled: true },
-    { href: "#", label: "CRM", icon: <CrmIcon className="h-5 w-5" />, disabled: true },
   ];
 
   return (
