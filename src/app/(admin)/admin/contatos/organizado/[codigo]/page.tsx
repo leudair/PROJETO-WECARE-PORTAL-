@@ -2,11 +2,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/page-header";
 import { StatCard } from "@/components/stat-card";
+import { DisparoCampanhaQuadro } from "@/components/disparo-campanha";
 import {
   CRM_HISTORICO_GRUPOS,
   listVendedorasComCrmOrganizado,
   listaCrmVendedora,
   resumoCrmVendedora,
+  resumoDisparoCampanha,
   type CrmHistoricoGrupo,
 } from "@/lib/data/admin";
 
@@ -45,9 +47,10 @@ export default async function ContatosOrganizadoPage({
   const vendedoras = await listVendedorasComCrmOrganizado();
   if (!vendedoras.some((v) => v.codigo === codigo)) notFound();
 
-  const [resumo, lista] = await Promise.all([
+  const [resumo, lista, disparo] = await Promise.all([
     resumoCrmVendedora(codigo),
     listaCrmVendedora(codigo, { grupo, busca, pagina }),
+    resumoDisparoCampanha(codigo),
   ]);
 
   const totalPaginas = Math.max(1, Math.ceil(lista.total / lista.porPagina));
@@ -82,6 +85,8 @@ export default async function ContatosOrganizadoPage({
           </Link>
         ))}
       </nav>
+
+      {disparo && <DisparoCampanhaQuadro codigo={codigo} dados={disparo} />}
 
       {codigo === "W11" && (
         <div className="card-glass border-l-4 border-l-yellow-500/70 p-4 text-sm text-muted">

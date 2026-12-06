@@ -28,6 +28,50 @@ export interface LembretesTelegram {
   lista: LembreteTelegramItem[];
 }
 
+// Disparo de campanha no Telegram de uma vendedora (portal_disparo_campanha, so admin).
+export interface DisparoPais {
+  total: number;
+  enviados: number;
+  faltam: number;
+}
+
+export interface DisparoCampanha {
+  agenda_total: number;
+  brasil: DisparoPais;
+  eua: DisparoPais;
+  outros: DisparoPais;
+  cards: number;
+  na_fila: number;
+  enviados: number;
+  enviados_hoje: number;
+  abertos: number;
+  chamados: number;
+  chamados_hoje: number;
+  nao_conseguiu: number;
+  sem_acao: number;
+  ultimo_envio: string | null;
+}
+
+// Pagamentos dos links que a vendedora pediu ao Financeiro (portal_pagamentos_links).
+export interface PagamentoLinkItem {
+  id: number;
+  cliente_telefone: string | null;
+  valor: number;
+  quando: string;
+  tipo: string | null;
+}
+
+export interface PagamentosLinks {
+  aprovados_qtd: number;
+  aprovados_valor: number;
+  nao_aprovados_qtd: number;
+  nao_aprovados_valor: number;
+  aguardando_qtd: number;
+  aguardando_valor: number;
+  aprovados: PagamentoLinkItem[];
+  nao_aprovados: PagamentoLinkItem[];
+}
+
 export type ContactType = "cliente" | "lead";
 export type ContactStatus = "pending" | "done";
 export type DispatchStatus = "scheduled" | "sent" | "replied" | "failed";
@@ -573,7 +617,15 @@ export interface Database {
         Args: { p_profile: string; p_dias?: number; p_limite?: number };
         Returns: LembretesTelegram | null;
       };
+      portal_disparo_campanha: {
+        Args: { p_codigo: string };
+        Returns: DisparoCampanha | null;
+      };
       portal_resumo_vendedora: { Args: { p_profile: string; p_de: string; p_ate: string }; Returns: PortalResumo };
+      portal_pagamentos_links: {
+        Args: { p_profile: string; p_de: string; p_ate: string; p_limite?: number };
+        Returns: PagamentosLinks | null;
+      };
       get_weekly_leaderboard: {
         Args: Record<PropertyKey, never>;
         Returns: {
