@@ -21,7 +21,17 @@ export default async function FuncionariosPage() {
       <PageHeader
         title="Funcionários"
         description="Documentos, atestados e histórico de quem já trabalhou na empresa."
-        action={<NovoFuncionarioButton />}
+        action={
+          <>
+            <Link
+              href="/financeiro/funcionarios/documentos"
+              className="rounded-lg border border-white/10 bg-gradient-to-b from-surface-2 to-surface px-4 py-2.5 text-sm font-semibold text-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] transition hover:from-surface hover:to-surface-2"
+            >
+              📁 Documentos completos
+            </Link>
+            <NovoFuncionarioButton />
+          </>
+        }
       />
 
       <div>

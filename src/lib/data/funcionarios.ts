@@ -4,8 +4,16 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { requireFinance } from "./auth";
 
 const BUCKET = "funcionarios-documentos";
-const TIPOS = ["atestado", "contrato", "documento", "outro"] as const;
+const TIPOS = ["atestado", "contrato", "documento", "advertencia", "outro"] as const;
 export type DocumentoTipo = (typeof TIPOS)[number];
+
+export const ROTULO_TIPO_DOCUMENTO: Record<DocumentoTipo, string> = {
+  atestado: "Atestado",
+  contrato: "Contrato",
+  documento: "Documento",
+  advertencia: "Advertência",
+  outro: "Outro",
+};
 
 // Historico de quem ja trabalhou na empresa, atual ou nao. Gerenciado pelo
 // financeiro, nao depende do perfil ainda existir no Portal (profile_id fica
@@ -40,6 +48,35 @@ export async function getFuncionarioComDocumentos(id: string) {
   if (!funcionario) return null;
 
   return { funcionario, documentos };
+}
+
+// Visao completa, de todos os funcionarios ao mesmo tempo — pra buscar
+// documento sem precisar entrar pessoa por pessoa, e base pro agente de IA
+// buscar depois. Cruza com o nome na hora (nao duplica dado).
+export async function listTodosDocumentos(filtro: { tipo?: DocumentoTipo; busca?: string } = {}) {
+  await requireFinance();
+  const admin = createAdminClient();
+
+  const [{ data: documentos, error }, { data: funcionarios, error: funcError }] = await Promise.all([
+    admin.from("funcionarios_documentos").select("*").order("created_at", { ascending: false }),
+    admin.from("funcionarios_historico").select("id, nome, codigo_vendedora"),
+  ]);
+  if (error) throw error;
+  if (funcError) throw funcError;
+
+  const funcionarioById = new Map(funcionarios.map((f) => [f.id, f]));
+
+  let linhas = documentos.map((doc) => ({ documento: doc, funcionario: funcionarioById.get(doc.funcionario_id) ?? null }));
+
+  if (filtro.tipo) linhas = linhas.filter((l) => l.documento.tipo === filtro.tipo);
+  if (filtro.busca) {
+    const termo = filtro.busca.trim().toLowerCase();
+    linhas = linhas.filter(
+      (l) => l.funcionario?.nome.toLowerCase().includes(termo) || l.documento.nome_arquivo.toLowerCase().includes(termo),
+    );
+  }
+
+  return linhas;
 }
 
 export const FuncionarioSchema = z.object({

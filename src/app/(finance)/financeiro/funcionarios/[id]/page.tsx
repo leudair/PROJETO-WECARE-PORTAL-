@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/page-header";
-import { getFuncionarioComDocumentos } from "@/lib/data/funcionarios";
+import { getFuncionarioComDocumentos, ROTULO_TIPO_DOCUMENTO } from "@/lib/data/funcionarios";
 import { EditarFuncionarioButton } from "./editar-funcionario-button";
 import { UploadDocumentoForm } from "./upload-documento-form";
 import { DocumentoRow } from "./documento-row";
@@ -9,13 +9,6 @@ function formatData(data: string | null) {
   if (!data) return "—";
   return new Date(`${data}T00:00:00`).toLocaleDateString("pt-BR");
 }
-
-const ROTULO_TIPO: Record<string, string> = {
-  atestado: "Atestado",
-  contrato: "Contrato",
-  documento: "Documento",
-  outro: "Outro",
-};
 
 export default async function FuncionarioDetalhePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -62,7 +55,9 @@ export default async function FuncionarioDetalhePage({ params }: { params: Promi
                   )}
                   {documentos.map((doc) => (
                     <tr key={doc.id} className="border-t border-border">
-                      <td className="px-5 py-3 text-foreground">{ROTULO_TIPO[doc.tipo] ?? doc.tipo}</td>
+                      <td className="px-5 py-3 text-foreground">
+                        {ROTULO_TIPO_DOCUMENTO[doc.tipo as keyof typeof ROTULO_TIPO_DOCUMENTO] ?? doc.tipo}
+                      </td>
                       <td className="max-w-[220px] truncate px-5 py-3 text-muted" title={doc.nome_arquivo}>
                         {doc.nome_arquivo}
                       </td>

@@ -56,7 +56,7 @@ export async function atualizarFuncionarioAction(id: string, _state: FormState, 
   return { success: "Dados atualizados." };
 }
 
-const TIPOS_VALIDOS: DocumentoTipo[] = ["atestado", "contrato", "documento", "outro"];
+const TIPOS_VALIDOS: DocumentoTipo[] = ["atestado", "contrato", "documento", "advertencia", "outro"];
 
 export async function enviarDocumentoAction(funcionarioId: string, _state: FormState, formData: FormData): Promise<FormState> {
   const tipo = formData.get("tipo");
@@ -89,6 +89,7 @@ export async function enviarDocumentoAction(funcionarioId: string, _state: FormS
 export async function excluirDocumentoAction(funcionarioId: string, documentoId: string) {
   await excluirDocumento(documentoId);
   revalidatePath(`/financeiro/funcionarios/${funcionarioId}`);
+  revalidatePath("/financeiro/funcionarios/documentos");
 }
 
 export async function baixarDocumentoAction(documentoId: string) {
