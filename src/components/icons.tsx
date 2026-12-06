@@ -37,6 +37,17 @@ export function FinanceIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function DocumentsIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" />
+      <path d="M14 3v4h4" />
+      <path d="M8.5 13h7" />
+      <path d="M8.5 16.5h7" />
+    </Icon>
+  );
+}
+
 export function EmployeesIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Icon {...props}>

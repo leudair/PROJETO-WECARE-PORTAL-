@@ -228,6 +228,62 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["faturamento_mensal_empresa"]["Insert"]>;
         Relationships: [];
       };
+      funcionarios_historico: {
+        Row: {
+          id: string;
+          profile_id: string | null;
+          nome: string;
+          codigo_vendedora: string | null;
+          cargo: string | null;
+          data_entrada: string | null;
+          data_saida: string | null;
+          observacao: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          profile_id?: string | null;
+          nome: string;
+          codigo_vendedora?: string | null;
+          cargo?: string | null;
+          data_entrada?: string | null;
+          data_saida?: string | null;
+          observacao?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["funcionarios_historico"]["Insert"]>;
+        Relationships: [];
+      };
+      funcionarios_documentos: {
+        Row: {
+          id: string;
+          funcionario_id: string;
+          tipo: string;
+          nome_arquivo: string;
+          caminho_storage: string;
+          data_inicio: string | null;
+          data_fim: string | null;
+          observacao: string | null;
+          enviado_por: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          funcionario_id: string;
+          tipo: string;
+          nome_arquivo: string;
+          caminho_storage: string;
+          data_inicio?: string | null;
+          data_fim?: string | null;
+          observacao?: string | null;
+          enviado_por?: string | null;
+          created_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["funcionarios_documentos"]["Insert"]>;
+        Relationships: [];
+      };
       crm_classificacao: {
         Row: {
           chave: string;
