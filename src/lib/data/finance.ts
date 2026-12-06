@@ -156,6 +156,55 @@ export async function relatorioFinanceiroMensal(mesChave: string) {
   return { mesChave, linhas, totalBreakdown: computeFinancials(totais) };
 }
 
+// Monta um texto com os ultimos N meses de lancamentos, por mes e por
+// funcionaria — usado como contexto pro agente de IA financeiro responder
+// perguntas sobre os numeros ja lancados. So leitura, nao faz calculo novo
+// alem do que a tela financeira ja mostra.
+export async function dadosParaAgenteFinanceiro(meses = 6) {
+  await requireFinance();
+  const rows = await listFinancialEntries();
+
+  const porMesEFuncionaria = new Map<string, Map<string, { faturamento: number; custoOperacional: number; custoAnuncios: number }>>();
+  for (const { entry, employeeName } of rows) {
+    const mesChave = entry.week_start_date.slice(0, 7);
+    if (!porMesEFuncionaria.has(mesChave)) porMesEFuncionaria.set(mesChave, new Map());
+    const porFuncionaria = porMesEFuncionaria.get(mesChave)!;
+    const acc = porFuncionaria.get(employeeName) ?? { faturamento: 0, custoOperacional: 0, custoAnuncios: 0 };
+    acc.faturamento += entry.faturamento;
+    acc.custoOperacional += entry.custo_operacional;
+    acc.custoAnuncios += entry.custo_anuncios;
+    porFuncionaria.set(employeeName, acc);
+  }
+
+  const mesesOrdenados = [...porMesEFuncionaria.keys()].sort().reverse().slice(0, meses);
+
+  const linhas: string[] = [];
+  for (const mesChave of mesesOrdenados.sort()) {
+    const porFuncionaria = porMesEFuncionaria.get(mesChave)!;
+    let totalMes = { faturamento: 0, custoOperacional: 0, custoAnuncios: 0 };
+    linhas.push(`\nMês ${mesChave}:`);
+    for (const [nome, acc] of [...porFuncionaria.entries()].sort((a, b) => b[1].faturamento - a[1].faturamento)) {
+      const breakdown = computeFinancials(acc);
+      linhas.push(
+        `  ${nome}: faturamento ${formatBRL(breakdown.faturamento)}, custo operacional ${formatBRL(breakdown.custoOperacional)}, anúncios ${formatBRL(breakdown.custoAnuncios)}, imposto ${formatBRL(breakdown.imposto)}, comissão ${formatBRL(breakdown.comissao)}, variável ${formatBRL(breakdown.variavel)}, lucro líquido ${formatBRL(breakdown.lucroLiquido)}`,
+      );
+      totalMes = {
+        faturamento: totalMes.faturamento + acc.faturamento,
+        custoOperacional: totalMes.custoOperacional + acc.custoOperacional,
+        custoAnuncios: totalMes.custoAnuncios + acc.custoAnuncios,
+      };
+    }
+    const totalBreakdown = computeFinancials(totalMes);
+    linhas.push(`  Total da empresa no mês: faturamento ${formatBRL(totalBreakdown.faturamento)}, lucro líquido ${formatBRL(totalBreakdown.lucroLiquido)}`);
+  }
+
+  return linhas.join("\n");
+}
+
+function formatBRL(value: number) {
+  return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
 export const FinancialEntrySchema = z
   .object({
     employeeId: z.uuid(),
