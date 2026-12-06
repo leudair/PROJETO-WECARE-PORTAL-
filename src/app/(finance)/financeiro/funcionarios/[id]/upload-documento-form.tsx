@@ -29,6 +29,7 @@ export function UploadDocumentoForm({ funcionarioId }: { funcionarioId: string }
           <option value="atestado">Atestado</option>
           <option value="contrato">Contrato</option>
           <option value="documento">Documento</option>
+          <option value="advertencia">Advertência</option>
           <option value="outro">Outro</option>
         </select>
       </div>
