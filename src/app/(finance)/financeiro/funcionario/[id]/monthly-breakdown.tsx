@@ -47,6 +47,70 @@ function StatBox({
   );
 }
 
+// Card de uma semana: so o que importa pra bater o olho (faturamento e lucro)
+// fica sempre visivel. O resto (imposto, comissao, variavel, custo
+// operacional/anuncios, saldo) e detalhe de conferencia, escondido atras de
+// "Ver detalhes" — antes vinham os 8 numeros juntos, do mesmo tamanho, e
+// ficava dificil achar o que realmente importa.
+function WeekCard({ row, alertThreshold }: { row: EntryRow; alertThreshold: number }) {
+  const [aberto, setAberto] = useState(false);
+  const { entry, breakdown } = row;
+
+  return (
+    <div className="rounded-xl border border-border bg-surface p-4">
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-1">
+        <span className="text-xs text-muted">Semana de {formatWeekRange(entry.week_start_date, entry.week_end_date)}</span>
+        <EditEntryButton
+          employeeId={entry.employee_id}
+          weekStartDate={entry.week_start_date}
+          weekEndDate={entry.week_end_date}
+          faturamento={entry.faturamento}
+          custoOperacional={entry.custo_operacional}
+          custoAnuncios={entry.custo_anuncios}
+        />
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        <div className="rounded-lg border border-border bg-background p-3">
+          <p className="text-xs uppercase text-muted">Faturamento</p>
+          <p className="text-xl font-bold text-green-700 dark:text-green-400">{formatCurrency(breakdown.faturamento)}</p>
+        </div>
+        <div className="rounded-lg border border-border bg-background p-3">
+          <p className="text-xs uppercase text-muted">Lucro líquido</p>
+          <p className={`text-xl font-bold ${breakdown.lucroLiquido >= 0 ? "text-green-700 dark:text-green-400" : "text-red-700 dark:text-red-400"}`}>
+            {formatCurrency(breakdown.lucroLiquido)}
+          </p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => setAberto((v) => !v)}
+        className="mt-3 text-xs font-medium text-primary hover:underline"
+      >
+        {aberto ? "Esconder detalhes" : "Ver detalhes"}
+      </button>
+
+      {aberto && (
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <StatBox
+            label="Custo operacional"
+            amount={breakdown.custoOperacional}
+            variant="cost"
+            subLabel={`${breakdown.custoOperacionalPct.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% do faturamento`}
+            alert={breakdown.custoOperacionalPct > alertThreshold}
+          />
+          <StatBox label="Imposto (15%)" amount={breakdown.imposto} variant="cost" />
+          <StatBox label="Comissão (2,5%)" amount={breakdown.comissao} variant="cost" />
+          <StatBox label="Variável (4,5%)" amount={breakdown.variavel} variant="cost" />
+          <StatBox label="Custo anúncios" amount={breakdown.custoAnuncios} variant="cost" />
+          <StatBox label="Saldo da operação" amount={breakdown.saldoOperacao} variant="auto" />
+        </div>
+      )}
+    </div>
+  );
+}
+
 // Entra na pagina da funcionaria, escolhe um mes (ano + Jan..Dez) e ve so as
 // semanas lancadas naquele mes — em vez da lista corrida de todas as semanas,
 // que ficava dificil de achar um periodo especifico.
@@ -81,6 +145,18 @@ export function MonthlyBreakdown({ entries, alertThreshold }: { entries: EntryRo
         return d.getFullYear() === selectedYear && d.getMonth() === selectedMonth;
       }),
     [entries, selectedYear, selectedMonth]
+  );
+
+  const totalMes = useMemo(
+    () =>
+      entriesInMonth.reduce(
+        (acc, { breakdown }) => ({
+          faturamento: acc.faturamento + breakdown.faturamento,
+          lucroLiquido: acc.lucroLiquido + breakdown.lucroLiquido,
+        }),
+        { faturamento: 0, lucroLiquido: 0 }
+      ),
+    [entriesInMonth]
   );
 
   return (
@@ -127,44 +203,32 @@ export function MonthlyBreakdown({ entries, alertThreshold }: { entries: EntryRo
         })}
       </div>
 
+      {entriesInMonth.length > 0 && (
+        <div className="card-glass grid grid-cols-2 gap-4 p-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+              Total de {MONTH_NAMES[selectedMonth]}
+            </p>
+            <p className="mt-1 text-2xl font-bold text-foreground">{formatCurrency(totalMes.faturamento)}</p>
+            <p className="text-xs text-muted">faturamento</p>
+          </div>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">Lucro líquido do mês</p>
+            <p className={`mt-1 text-2xl font-bold ${totalMes.lucroLiquido >= 0 ? "text-green-400" : "text-red-400"}`}>
+              {formatCurrency(totalMes.lucroLiquido)}
+            </p>
+          </div>
+        </div>
+      )}
+
       <div className="space-y-3">
         {entriesInMonth.length === 0 && (
           <div className="rounded-xl border border-border bg-surface p-6 text-center text-sm text-muted">
             Nenhum lançamento em {MONTH_NAMES[selectedMonth]} de {selectedYear}.
           </div>
         )}
-        {entriesInMonth.map(({ entry, breakdown }) => (
-          <div key={entry.id} className="rounded-xl border border-border bg-surface p-4">
-            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-1">
-              <span className="text-xs text-muted">
-                Semana de {formatWeekRange(entry.week_start_date, entry.week_end_date)}
-              </span>
-              <EditEntryButton
-                employeeId={entry.employee_id}
-                weekStartDate={entry.week_start_date}
-                weekEndDate={entry.week_end_date}
-                faturamento={entry.faturamento}
-                custoOperacional={entry.custo_operacional}
-                custoAnuncios={entry.custo_anuncios}
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
-              <StatBox label="Faturamento" amount={breakdown.faturamento} variant="gain" />
-              <StatBox
-                label="Custo operacional"
-                amount={breakdown.custoOperacional}
-                variant="cost"
-                subLabel={`${breakdown.custoOperacionalPct.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% do faturamento`}
-                alert={breakdown.custoOperacionalPct > alertThreshold}
-              />
-              <StatBox label="Imposto (15%)" amount={breakdown.imposto} variant="cost" />
-              <StatBox label="Comissão (2,5%)" amount={breakdown.comissao} variant="cost" />
-              <StatBox label="Variável (4,5%)" amount={breakdown.variavel} variant="cost" />
-              <StatBox label="Saldo da operação" amount={breakdown.saldoOperacao} variant="auto" />
-              <StatBox label="Custo anúncios" amount={breakdown.custoAnuncios} variant="cost" />
-              <StatBox label="Lucro líquido" amount={breakdown.lucroLiquido} variant="auto" />
-            </div>
-          </div>
+        {entriesInMonth.map((row) => (
+          <WeekCard key={row.entry.id} row={row} alertThreshold={alertThreshold} />
         ))}
       </div>
     </div>
