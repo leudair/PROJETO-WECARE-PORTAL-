@@ -1,6 +1,7 @@
 import "server-only";
 import * as z from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { requireVendas } from "./auth";
 
 const BUCKET = "vitrine";
@@ -53,6 +54,23 @@ export async function listModelos(filtro: { niche?: string; busca?: string } = {
     );
   }
   return modelos;
+}
+
+// Pagina publica (sem login) que o cliente abre — o link que a vendedora
+// manda no WhatsApp. So campos seguros pra mostrar fora do portal: nunca
+// "notes" (observacao interna, nem deveria existir no HTML dessa pagina).
+// Bypassa RLS de proposito com o client admin, ja que quem abre essa pagina
+// nao tem sessao nenhuma; so mostra se o modelo estiver ativo.
+export async function getModeloPublico(slug: string) {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from("site_showcase")
+    .select("slug, title, niche, demo_url, active")
+    .eq("slug", slug)
+    .eq("active", true)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
 }
 
 export async function getModelo(id: string) {
