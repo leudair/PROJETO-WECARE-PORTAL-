@@ -57,3 +57,13 @@ export async function requireFinance(): Promise<Profile> {
   }
   return profile;
 }
+
+// Vitrine de sites e so pra quem vende (employee) e pra quem administra
+// (admin/manager) — financeiro nao precisa, assim como ja nao tem CRM.
+export async function requireVendas(): Promise<Profile> {
+  const profile = await requireProfile();
+  if (profile.role !== "admin" && profile.role !== "manager" && profile.role !== "employee") {
+    redirect("/");
+  }
+  return profile;
+}
