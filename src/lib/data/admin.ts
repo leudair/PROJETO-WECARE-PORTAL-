@@ -313,15 +313,26 @@ export async function listCrmContacts(filters: CrmFilters, page: number) {
   };
 }
 
-// As 4 colunas do board /admin/crm — vem da classificação de engajamento
-// (tag aplicada por quem analisou as conversas dos últimos 6 meses). Contato
-// sem nenhuma dessas tags não aparece no board (não dá pra saber a coluna).
+// As 4 colunas do board /admin/crm — pelos grupos reais da classificacao
+// oficial (crm_classificacao), carregada so pras vendedoras cujo numero ja
+// migrou pra API oficial do WhatsApp (W1 e W11 por enquanto). Quem ainda nao
+// migrou cai no fallback da tabela antiga (contacts, migrada do PipeRun, com
+// as tags manuais de engajamento) ate a classificacao oficial chegar nela
+// tambem — por isso o "cliente parado" nao tem equivalente antigo: esse
+// sistema nunca classificou cliente que esfriou, so quem tava ativo.
 export const CRM_BOARD_COLUMNS = [
-  { tag: "Cliente frequente", key: "frequente", label: "Clientes frequentes", color: "#ffd24a" },
-  { tag: "Cliente recente (60 dias)", key: "recente", label: "Clientes recentes (60 dias)", color: "#17c98a" },
-  { tag: "Lead engajado (60 dias)", key: "engajado", label: "Leads engajados", color: "#8c5cff" },
-  { tag: "Lead não engajado", key: "nao_engajado", label: "Leads não engajados", color: "#6c6d82" },
+  { key: "cliente_engajado", label: "Clientes engajados", color: "#ffd24a", grupos: ["cliente engajado"], oldTags: ["Cliente frequente", "Cliente recente (60 dias)"] },
+  { key: "cliente_parado", label: "Clientes parados", color: "#ff7a59", grupos: ["cliente parado"], oldTags: [] as string[] },
+  { key: "lead_engajado", label: "Leads engajados", color: "#8c5cff", grupos: ["lead engajado"], oldTags: ["Lead engajado (60 dias)"] },
+  { key: "lead_nao_engajado", label: "Leads não engajados", color: "#6c6d82", grupos: ["lead não engajado"], oldTags: ["Lead não engajado"] },
 ] as const;
+
+// Limite de cards renderizados por coluna — "cliente parado" sozinho tem
+// mais de 20 mil linhas pra uma unica vendedora migrada, e sem limite isso
+// travaria o board no navegador. Ordenado pela mensagem mais recente, entao
+// o corte deixa de fora so quem esfriou ha mais tempo (menos prioritario
+// pra reengajar agora).
+const CRM_CARDS_POR_COLUNA = 400;
 
 // Pelo DDI do telefone — cobre os países que o Leudair mais vê vindo do
 // anúncio (EUA, Canadá, Portugal e o resto da Europa). +1 é compartilhado
@@ -352,67 +363,179 @@ function paisDoTelefone(phone: string) {
   return { ddi: "", nome: "Outro país", bandeira: "🌍", europa: false };
 }
 
+type CrmRawCard = {
+  id: string;
+  name: string;
+  phone: string;
+  ownerId: string;
+  ownerName: string;
+  value: number | null;
+  referenceDate: string;
+  tags: string[];
+  note: string | null;
+};
+
 export async function listCrmBoard() {
   await requireAdmin();
   const supabase = await createClient();
+  const admin = createAdminClient();
 
-  const tags = CRM_BOARD_COLUMNS.map((c) => c.tag);
-  const [{ data: contacts, error: contactsError }, { data: owners, error: ownersError }] = await Promise.all([
-    supabase.from("contacts").select("*").overlaps("tags", tags),
+  const [{ data: funcionarios, error: funcError }, { data: profiles, error: profilesError }] = await Promise.all([
+    admin.from("wa_funcionarios").select("codigo, nome, profile_id").not("profile_id", "is", null),
     supabase.from("profiles").select("id, full_name"),
   ]);
-  if (contactsError) throw contactsError;
-  if (ownersError) throw ownersError;
+  if (funcError) throw funcError;
+  if (profilesError) throw profilesError;
 
-  // Nota: busca TODAS as notas em vez de filtrar por .in(contactIds) — o
-  // board pode trazer mais de mil contatos, e um .in() com tantos ids gera
-  // uma URL longa demais e o PostgREST responde 400 (foi o que quebrou a
-  // tela em produção). A tabela contact_notes é pequena, então não pesa.
-  const { data: notes, error: notesError } = await supabase
-    .from("contact_notes")
-    .select("*")
-    .order("created_at", { ascending: false });
+  const nomeDoProfile = new Map(profiles.map((p) => [p.id, p.full_name]));
+  const codigoParaProfile = new Map(
+    funcionarios.filter((f): f is typeof f & { codigo: string } => f.codigo != null).map((f) => [f.codigo, f.profile_id as string]),
+  );
+
+  // "Migrada" = tem gente de verdade em crm_classificacao, nao so cadastro
+  // em wa_funcionarios — senao uma vendedora que ainda nao subiu o numero
+  // pro oficial cairia num limbo (excluida do fallback antigo sem ter dado
+  // nenhum na tabela nova).
+  const candidatos = [...codigoParaProfile.keys()];
+  const existemPorCodigo = await Promise.all(
+    candidatos.map(async (codigo) => {
+      const { count, error } = await admin.from("crm_classificacao").select("*", { count: "exact", head: true }).eq("codigo_vendedora", codigo);
+      if (error) throw error;
+      return [codigo, (count ?? 0) > 0] as const;
+    }),
+  );
+  const codigosMigrados = existemPorCodigo.filter(([, existe]) => existe).map(([codigo]) => codigo);
+  const profileIdsMigrados = new Set(codigosMigrados.map((c) => codigoParaProfile.get(c)!));
+
+  const cardsPorColuna = new Map<string, CrmRawCard[]>();
+
+  // Fonte nova: crm_classificacao, so pras vendedoras ja migradas pro numero
+  // oficial. Uma query por coluna (em vez de trazer tudo de uma vez) pra
+  // poder ordenar pela mensagem mais recente e limitar o tanto de linhas.
+  if (codigosMigrados.length > 0) {
+    for (const col of CRM_BOARD_COLUMNS) {
+      const { data: rows, error } = await admin
+        .from("crm_classificacao")
+        .select("codigo_vendedora, telefone, nome_novo, nome_antigo, detalhe, ultima_msg, ultima_msg_cliente, data_compra, data_referencia, comprou_6_meses, qtd_compras")
+        .in("codigo_vendedora", codigosMigrados)
+        .in("grupo_historico", [...col.grupos])
+        .order("ultima_msg_cliente", { ascending: false, nullsFirst: false })
+        .limit(CRM_CARDS_POR_COLUNA);
+      if (error) throw error;
+
+      cardsPorColuna.set(
+        col.key,
+        rows.map((r, idx) => {
+          const ownerId = codigoParaProfile.get(r.codigo_vendedora) ?? "";
+          const referencia = r.ultima_msg_cliente ?? r.ultima_msg ?? r.data_compra ?? r.data_referencia;
+          const tags: string[] = [];
+          if (r.comprou_6_meses) tags.push(r.qtd_compras ? `Comprou ${r.qtd_compras}x` : "Já comprou");
+          return {
+            id: `${r.codigo_vendedora}:${r.telefone}:${idx}`,
+            name: r.nome_novo || r.nome_antigo || "",
+            phone: r.telefone,
+            ownerId,
+            ownerName: nomeDoProfile.get(ownerId) ?? r.codigo_vendedora,
+            value: null,
+            referenceDate: (referencia ? String(referencia) : new Date().toISOString()).slice(0, 10),
+            tags,
+            note: r.detalhe,
+          };
+        }),
+      );
+    }
+  }
+
+  // Fonte antiga: contacts (migrada do PipeRun), so pra quem ainda nao
+  // migrou o numero pra API oficial — fica como reserva ate la.
+  const [{ data: contacts, error: contactsError }, { data: notes, error: notesError }] = await Promise.all([
+    supabase.from("contacts").select("*"),
+    // busca TODAS as notas em vez de filtrar por .in(contactIds) — o board
+    // pode trazer mais de mil contatos, e um .in() com tantos ids gera uma
+    // URL longa demais e o PostgREST responde 400 (foi o que quebrou a tela
+    // em produção). A tabela contact_notes é pequena, então não pesa.
+    supabase.from("contact_notes").select("*").order("created_at", { ascending: false }),
+  ]);
+  if (contactsError) throw contactsError;
   if (notesError) throw notesError;
 
-  const ownerById = new Map(owners.map((o) => [o.id, o.full_name]));
+  const contactsAntigos = contacts.filter((c) => !profileIdsMigrados.has(c.owner_id));
   const latestNoteByContact = new Map<string, string>();
   for (const note of notes) if (!latestNoteByContact.has(note.contact_id)) latestNoteByContact.set(note.contact_id, note.content);
 
-  const cards = contacts.map((contact) => {
-    const pais = paisDoTelefone(contact.phone);
-    return {
-      id: contact.id,
-      name: contact.name,
-      phone: contact.phone,
-      ownerId: contact.owner_id,
-      ownerName: ownerById.get(contact.owner_id) ?? "—",
-      value: contact.contact_type === "cliente" ? contact.last_purchase_value : contact.lead_interest_value,
-      referenceDate: contact.next_contact_date,
-      tags: contact.tags,
-      contactType: contact.contact_type,
-      pais: pais.nome,
-      bandeira: pais.bandeira,
-      europa: !!pais.europa,
-      note: latestNoteByContact.get(contact.id) ?? null,
-    };
-  });
+  const idsAntigosVistos = new Set<string>();
+  for (const col of CRM_BOARD_COLUMNS) {
+    if (col.oldTags.length === 0) continue;
+    const lista = contactsAntigos
+      .filter((c) => col.oldTags.some((t) => c.tags.includes(t)))
+      .map((c): CrmRawCard => {
+        idsAntigosVistos.add(c.id);
+        return {
+          id: c.id,
+          name: c.name,
+          phone: c.phone,
+          ownerId: c.owner_id,
+          ownerName: nomeDoProfile.get(c.owner_id) ?? "—",
+          value: c.contact_type === "cliente" ? c.last_purchase_value : c.lead_interest_value,
+          referenceDate: c.next_contact_date,
+          tags: c.tags,
+          note: latestNoteByContact.get(c.id) ?? null,
+        };
+      });
+    cardsPorColuna.set(col.key, [...(cardsPorColuna.get(col.key) ?? []), ...lista]);
+  }
 
   const columns = CRM_BOARD_COLUMNS.map((col) => ({
-    ...col,
-    cards: cards.filter((c) => c.tags.includes(col.tag)).sort((a, b) => a.referenceDate.localeCompare(b.referenceDate)),
+    tag: col.key,
+    key: col.key,
+    label: col.label,
+    color: col.color,
+    cards: (cardsPorColuna.get(col.key) ?? []).map((c) => {
+      const pais = paisDoTelefone(c.phone);
+      return { ...c, pais: pais.nome, bandeira: pais.bandeira, europa: !!pais.europa };
+    }),
   }));
 
-  // Resumo cruzado (tipo x país) pra mostrar no topo do board — conta cada
-  // contato uma vez só, mesmo que ele apareça em mais de uma coluna.
-  const vistos = new Set<string>();
-  const stats = { clienteBrasil: 0, clienteFora: 0, leadBrasil: 0, leadFora: 0 };
-  for (const c of cards) {
-    if (vistos.has(c.id)) continue;
-    vistos.add(c.id);
-    const fora = c.pais !== "Brasil";
-    const chave = c.contactType === "cliente" ? (fora ? "clienteFora" : "clienteBrasil") : fora ? "leadFora" : "leadBrasil";
-    stats[chave]++;
+  // Stats do topo (tipo x país) — contagem real no banco, sem o limite de
+  // renderização de cada coluna, pra bater com o total de verdade.
+  const statsNovo = { clienteBrasil: 0, clienteFora: 0, leadBrasil: 0, leadFora: 0 };
+  if (codigosMigrados.length > 0) {
+    const contarNovo = async (grupos: string[], pais: "Brasil" | "fora") => {
+      const { count, error } = await admin
+        .from("crm_classificacao")
+        .select("*", { count: "exact", head: true })
+        .in("codigo_vendedora", codigosMigrados)
+        .in("grupo_historico", grupos)
+        .eq("pais", pais);
+      if (error) throw error;
+      return count ?? 0;
+    };
+    const [cb, cf, lb, lf] = await Promise.all([
+      contarNovo(["cliente engajado", "cliente parado"], "Brasil"),
+      contarNovo(["cliente engajado", "cliente parado"], "fora"),
+      contarNovo(["lead engajado", "lead não engajado"], "Brasil"),
+      contarNovo(["lead engajado", "lead não engajado"], "fora"),
+    ]);
+    statsNovo.clienteBrasil = cb;
+    statsNovo.clienteFora = cf;
+    statsNovo.leadBrasil = lb;
+    statsNovo.leadFora = lf;
   }
+
+  const statsAntigo = { clienteBrasil: 0, clienteFora: 0, leadBrasil: 0, leadFora: 0 };
+  for (const c of contactsAntigos) {
+    if (!idsAntigosVistos.has(c.id)) continue;
+    const fora = paisDoTelefone(c.phone).nome !== "Brasil";
+    const chave = c.contact_type === "cliente" ? (fora ? "clienteFora" : "clienteBrasil") : fora ? "leadFora" : "leadBrasil";
+    statsAntigo[chave]++;
+  }
+
+  const stats = {
+    clienteBrasil: statsNovo.clienteBrasil + statsAntigo.clienteBrasil,
+    clienteFora: statsNovo.clienteFora + statsAntigo.clienteFora,
+    leadBrasil: statsNovo.leadBrasil + statsAntigo.leadBrasil,
+    leadFora: statsNovo.leadFora + statsAntigo.leadFora,
+  };
 
   return { columns, stats };
 }
