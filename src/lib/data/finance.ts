@@ -2,57 +2,17 @@ import "server-only";
 import * as z from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireFinance, requireProfile } from "./auth";
+import { TAX_RATE, COMMISSION_RATE, VARIABLE_RATE, computeFinancials, type FinancialBreakdown } from "@/lib/finance-calc";
 
-// Percentuais fixos do regime da empresa (Simples Nacional). Se a aliquota
-// mudar de faixa um dia, so mexer aqui — o resto do calculo se ajusta sozinho.
-export const TAX_RATE = 0.15; // imposto
-export const COMMISSION_RATE = 0.025; // comissao
-export const VARIABLE_RATE = 0.045; // demais custos variaveis (22% medio total - 15% - 2,5%)
+// Calculo puro (sem banco nem auth) mora em @/lib/finance-calc, pra poder ser
+// usado tambem direto no client (ex: lancamento em lote mostrando o lucro
+// liquido calculado antes de salvar). Reexportado aqui pra nao precisar
+// trocar import em quem ja usava daqui.
+export { TAX_RATE, COMMISSION_RATE, VARIABLE_RATE, computeFinancials, type FinancialBreakdown };
 
 // custo operacional nao pode passar disso em relacao ao faturamento da
 // semana — acima do limite, a UI mostra um alerta.
 export const CUSTO_OPERACIONAL_ALERT_PCT = 20;
-
-export interface FinancialBreakdown {
-  faturamento: number;
-  custoOperacional: number;
-  custoOperacionalPct: number;
-  custoAnuncios: number;
-  imposto: number;
-  comissao: number;
-  variavel: number;
-  saldoOperacao: number;
-  lucroLiquido: number;
-}
-
-export function computeFinancials(input: {
-  faturamento: number;
-  custoOperacional: number;
-  custoAnuncios: number;
-}): FinancialBreakdown {
-  const imposto = input.faturamento * TAX_RATE;
-  const comissao = input.faturamento * COMMISSION_RATE;
-  const variavel = input.faturamento * VARIABLE_RATE;
-  const saldoOperacao = input.faturamento - input.custoOperacional - imposto - comissao - variavel;
-  const lucroLiquido = saldoOperacao - input.custoAnuncios;
-  // ao contrario de imposto/comissao/variavel (percentuais fixos do regime),
-  // esse aqui e' so informativo — mostra quanto do faturamento da semana foi
-  // consumido pelo custo operacional, pra acompanhar se esta subindo ou
-  // descendo semana a semana.
-  const custoOperacionalPct = input.faturamento > 0 ? (input.custoOperacional / input.faturamento) * 100 : 0;
-
-  return {
-    faturamento: input.faturamento,
-    custoOperacional: input.custoOperacional,
-    custoOperacionalPct,
-    custoAnuncios: input.custoAnuncios,
-    imposto,
-    comissao,
-    variavel,
-    saldoOperacao,
-    lucroLiquido,
-  };
-}
 
 export async function listEmployeesForFinance() {
   await requireFinance();

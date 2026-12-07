@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { computeFinancials } from "@/lib/finance-calc";
 import { confirmarSemanaAction, salvarRascunhoAction } from "./actions";
 
 type LinhaInicial = {
@@ -64,8 +65,17 @@ export function BulkEntryTable({ weekStartDate, weekEndDate, linhasIniciais }: {
     setLinhas((prev) => ({ ...prev, [employeeId]: { ...prev[employeeId], [campo]: valor } }));
   }
 
+  function breakdownDaLinha(estado: LinhaEstado) {
+    return computeFinancials({
+      faturamento: parseNum(estado.faturamento || "0"),
+      custoOperacional: parseNum(estado.custoOperacional || "0"),
+      custoAnuncios: parseNum(estado.custoAnuncios || "0"),
+    });
+  }
+
   const totalFaturamento = useMemo(() => Object.values(linhas).reduce((s, l) => s + parseNum(l.faturamento || "0"), 0), [linhas]);
   const totalRecebido = useMemo(() => Object.values(linhas).reduce((s, l) => s + parseNum(l.recebido || "0"), 0), [linhas]);
+  const totalLucroLiquido = useMemo(() => Object.values(linhas).reduce((s, l) => s + breakdownDaLinha(l).lucroLiquido, 0), [linhas]);
   const pendentes = linhasIniciais.filter((l) => {
     const estado = linhas[l.employeeId];
     return !estado.jaTinhaLancamento && estado.faturamento.trim() === "" && estado.recebido.trim() === "";
@@ -130,6 +140,10 @@ export function BulkEntryTable({ weekStartDate, weekEndDate, linhasIniciais }: {
           <p className="text-xs font-semibold uppercase tracking-wide text-muted">Total recebido</p>
           <p className="text-lg font-bold text-foreground">{formatCurrency(totalRecebido)}</p>
         </div>
+        <div className="card-glass px-4 py-3">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">Total lucro líquido</p>
+          <p className={`text-lg font-bold ${totalLucroLiquido >= 0 ? "text-green-400" : "text-red-400"}`}>{formatCurrency(totalLucroLiquido)}</p>
+        </div>
         {pendentes.length > 0 && (
           <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs font-semibold text-amber-400">
             {pendentes.length} funcionária{pendentes.length === 1 ? "" : "s"} sem lançamento ainda
@@ -147,6 +161,7 @@ export function BulkEntryTable({ weekStartDate, weekEndDate, linhasIniciais }: {
                 <th className="px-4 py-3">Recebido</th>
                 <th className="px-4 py-3">Custo operacional</th>
                 <th className="px-4 py-3">Custo anúncios</th>
+                <th className="px-4 py-3">Lucro líquido</th>
                 <th className="px-4 py-3">Observação</th>
                 <th className="px-4 py-3">Status</th>
               </tr>
@@ -155,6 +170,7 @@ export function BulkEntryTable({ weekStartDate, weekEndDate, linhasIniciais }: {
               {linhasIniciais.map((l) => {
                 const estado = linhas[l.employeeId];
                 const pendente = !estado.jaTinhaLancamento && estado.faturamento.trim() === "" && estado.recebido.trim() === "";
+                const breakdown = breakdownDaLinha(estado);
                 return (
                   <tr key={l.employeeId} className={`border-t border-border ${pendente ? "bg-amber-500/5" : ""}`}>
                     <td className="px-4 py-2.5 font-medium text-foreground">{l.employeeName}</td>
@@ -201,6 +217,14 @@ export function BulkEntryTable({ weekStartDate, weekEndDate, linhasIniciais }: {
                         placeholder="0,00"
                         className={inputClass}
                       />
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <span className={`font-semibold ${breakdown.lucroLiquido >= 0 ? "text-green-400" : "text-red-400"}`}>
+                        {formatCurrency(breakdown.lucroLiquido)}
+                      </span>
+                      <p className="text-[10px] text-muted" title="Imposto 15% + comissão 2,5% + variável 4,5%, já descontados">
+                        já com imposto e comissão
+                      </p>
                     </td>
                     <td className="px-4 py-2.5">
                       <input
