@@ -10,6 +10,7 @@ export function EditEntryButton({
   faturamento,
   custoOperacional,
   custoAnuncios,
+  custoIA,
 }: {
   employeeId: string;
   weekStartDate: string;
@@ -17,6 +18,7 @@ export function EditEntryButton({
   faturamento: number;
   custoOperacional: number;
   custoAnuncios: number;
+  custoIA: number;
 }) {
   const [open, setOpen] = useState(false);
   const [state, formAction, pending] = useActionState(saveFinancialEntryAction, undefined);
@@ -35,7 +37,7 @@ export function EditEntryButton({
       <input type="hidden" name="weekStartDate" value={weekStartDate} />
       <input type="hidden" name="weekEndDate" value={weekEndDate} />
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <div className="space-y-0.5">
           <label className="text-[10px] uppercase text-muted">Faturamento (R$)</label>
           <input
@@ -49,11 +51,23 @@ export function EditEntryButton({
           />
         </div>
         <div className="space-y-0.5">
-          <label className="text-[10px] uppercase text-muted">Custo operacional</label>
+          <label className="text-[10px] uppercase text-muted">Custo de plataforma</label>
           <input
             type="number"
             name="custoOperacional"
             defaultValue={custoOperacional}
+            required
+            min="0"
+            step="0.01"
+            className="w-full rounded-md border border-border px-2 py-1 text-xs"
+          />
+        </div>
+        <div className="space-y-0.5">
+          <label className="text-[10px] uppercase text-muted">Custo em tokens</label>
+          <input
+            type="number"
+            name="custoIA"
+            defaultValue={custoIA}
             required
             min="0"
             step="0.01"

@@ -30,10 +30,10 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", borderBottomWidth: 1, borderBottomColor: "#ddd", paddingVertical: 5 },
   headerRow: { flexDirection: "row", borderBottomWidth: 1.5, borderBottomColor: "#000", paddingVertical: 5 },
   totalRow: { flexDirection: "row", borderTopWidth: 1.5, borderTopColor: "#000", paddingVertical: 6, marginTop: 2 },
-  cellName: { width: "22%", fontWeight: 400 },
-  cell: { width: "13%", textAlign: "right" },
-  headerCell: { width: "13%", textAlign: "right", fontWeight: 700 },
-  headerCellName: { width: "22%", fontWeight: 700 },
+  cellName: { width: "16%", fontWeight: 400 },
+  cell: { width: "10.5%", textAlign: "right" },
+  headerCell: { width: "10.5%", textAlign: "right", fontWeight: 700 },
+  headerCellName: { width: "16%", fontWeight: 700 },
   footer: { marginTop: 24, fontSize: 8, color: "#777" },
 });
 
@@ -58,7 +58,8 @@ function Relatorio({
           <View style={styles.headerRow}>
             <Text style={styles.headerCellName}>Funcionária</Text>
             <Text style={styles.headerCell}>Faturamento</Text>
-            <Text style={styles.headerCell}>Custo operacional</Text>
+            <Text style={styles.headerCell}>Custo de plataforma</Text>
+            <Text style={styles.headerCell}>Tokens IA</Text>
             <Text style={styles.headerCell}>Anúncios</Text>
             <Text style={styles.headerCell}>Imposto</Text>
             <Text style={styles.headerCell}>Comissão</Text>
@@ -71,6 +72,7 @@ function Relatorio({
               <Text style={styles.cellName}>{linha.employeeName}</Text>
               <Text style={styles.cell}>{formatCurrency(linha.breakdown.faturamento)}</Text>
               <Text style={styles.cell}>{formatCurrency(linha.breakdown.custoOperacional)}</Text>
+              <Text style={styles.cell}>{formatCurrency(linha.breakdown.custoIA)}</Text>
               <Text style={styles.cell}>{formatCurrency(linha.breakdown.custoAnuncios)}</Text>
               <Text style={styles.cell}>{formatCurrency(linha.breakdown.imposto)}</Text>
               <Text style={styles.cell}>{formatCurrency(linha.breakdown.comissao)}</Text>
@@ -89,6 +91,7 @@ function Relatorio({
             <Text style={[styles.cellName, { fontWeight: 700 }]}>Total da empresa</Text>
             <Text style={styles.headerCell}>{formatCurrency(totalBreakdown.faturamento)}</Text>
             <Text style={styles.headerCell}>{formatCurrency(totalBreakdown.custoOperacional)}</Text>
+            <Text style={styles.headerCell}>{formatCurrency(totalBreakdown.custoIA)}</Text>
             <Text style={styles.headerCell}>{formatCurrency(totalBreakdown.custoAnuncios)}</Text>
             <Text style={styles.headerCell}>{formatCurrency(totalBreakdown.imposto)}</Text>
             <Text style={styles.headerCell}>{formatCurrency(totalBreakdown.comissao)}</Text>

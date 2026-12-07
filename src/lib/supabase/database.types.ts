@@ -598,6 +598,7 @@ export interface Database {
           recebido: number;
           custo_operacional: number;
           custo_anuncios: number;
+          custo_ia: number;
           observacao: string | null;
           status: string;
           created_by: string;
@@ -616,6 +617,7 @@ export interface Database {
           recebido?: number;
           custo_operacional: number;
           custo_anuncios: number;
+          custo_ia?: number;
           observacao?: string | null;
           status?: string;
           created_by: string;

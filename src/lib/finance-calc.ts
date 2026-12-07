@@ -13,6 +13,7 @@ export interface FinancialBreakdown {
   custoOperacional: number;
   custoOperacionalPct: number;
   custoAnuncios: number;
+  custoIA: number;
   imposto: number;
   comissao: number;
   variavel: number;
@@ -24,12 +25,14 @@ export function computeFinancials(input: {
   faturamento: number;
   custoOperacional: number;
   custoAnuncios: number;
+  custoIA?: number;
 }): FinancialBreakdown {
+  const custoIA = input.custoIA ?? 0;
   const imposto = input.faturamento * TAX_RATE;
   const comissao = input.faturamento * COMMISSION_RATE;
   const variavel = input.faturamento * VARIABLE_RATE;
   const saldoOperacao = input.faturamento - input.custoOperacional - imposto - comissao - variavel;
-  const lucroLiquido = saldoOperacao - input.custoAnuncios;
+  const lucroLiquido = saldoOperacao - input.custoAnuncios - custoIA;
   // ao contrario de imposto/comissao/variavel (percentuais fixos do regime),
   // esse aqui e' so informativo — mostra quanto do faturamento da semana foi
   // consumido pelo custo operacional, pra acompanhar se esta subindo ou
@@ -41,6 +44,7 @@ export function computeFinancials(input: {
     custoOperacional: input.custoOperacional,
     custoOperacionalPct,
     custoAnuncios: input.custoAnuncios,
+    custoIA,
     imposto,
     comissao,
     variavel,

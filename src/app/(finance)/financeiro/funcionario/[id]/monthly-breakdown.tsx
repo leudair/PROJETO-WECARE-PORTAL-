@@ -14,6 +14,7 @@ interface EntryRow {
     faturamento: number;
     custo_operacional: number;
     custo_anuncios: number;
+    custo_ia: number;
   };
   breakdown: FinancialBreakdown;
 }
@@ -67,6 +68,7 @@ function WeekCard({ row, alertThreshold }: { row: EntryRow; alertThreshold: numb
           faturamento={entry.faturamento}
           custoOperacional={entry.custo_operacional}
           custoAnuncios={entry.custo_anuncios}
+          custoIA={entry.custo_ia}
         />
       </div>
 
@@ -94,7 +96,7 @@ function WeekCard({ row, alertThreshold }: { row: EntryRow; alertThreshold: numb
       {aberto && (
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
           <StatBox
-            label="Custo operacional"
+            label="Custo de plataforma"
             amount={breakdown.custoOperacional}
             variant="cost"
             subLabel={`${breakdown.custoOperacionalPct.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% do faturamento`}
@@ -104,6 +106,7 @@ function WeekCard({ row, alertThreshold }: { row: EntryRow; alertThreshold: numb
           <StatBox label="Comissão (2,5%)" amount={breakdown.comissao} variant="cost" />
           <StatBox label="Variável (4,5%)" amount={breakdown.variavel} variant="cost" />
           <StatBox label="Custo anúncios" amount={breakdown.custoAnuncios} variant="cost" />
+          <StatBox label="Custo em tokens (IA)" amount={breakdown.custoIA} variant="cost" />
           <StatBox label="Saldo da operação" amount={breakdown.saldoOperacao} variant="auto" />
         </div>
       )}

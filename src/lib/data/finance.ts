@@ -47,6 +47,7 @@ export async function listFinancialEntries() {
       faturamento: entry.faturamento,
       custoOperacional: entry.custo_operacional,
       custoAnuncios: entry.custo_anuncios,
+      custoIA: entry.custo_ia,
     }),
   }));
 }
@@ -75,6 +76,7 @@ export async function getEmployeeFinancialHistory(employeeId: string) {
         faturamento: entry.faturamento,
         custoOperacional: entry.custo_operacional,
         custoAnuncios: entry.custo_anuncios,
+        custoIA: entry.custo_ia,
       }),
     })),
   };
@@ -91,13 +93,14 @@ export async function relatorioFinanceiroMensal(mesChave: string) {
 
   const porFuncionaria = new Map<
     string,
-    { employeeName: string; faturamento: number; custoOperacional: number; custoAnuncios: number }
+    { employeeName: string; faturamento: number; custoOperacional: number; custoAnuncios: number; custoIA: number }
   >();
   for (const { entry, employeeName } of doMes) {
-    const acc = porFuncionaria.get(entry.employee_id) ?? { employeeName, faturamento: 0, custoOperacional: 0, custoAnuncios: 0 };
+    const acc = porFuncionaria.get(entry.employee_id) ?? { employeeName, faturamento: 0, custoOperacional: 0, custoAnuncios: 0, custoIA: 0 };
     acc.faturamento += entry.faturamento;
     acc.custoOperacional += entry.custo_operacional;
     acc.custoAnuncios += entry.custo_anuncios;
+    acc.custoIA += entry.custo_ia;
     porFuncionaria.set(entry.employee_id, acc);
   }
 
@@ -110,8 +113,9 @@ export async function relatorioFinanceiroMensal(mesChave: string) {
       faturamento: acc.faturamento + linha.breakdown.faturamento,
       custoOperacional: acc.custoOperacional + linha.breakdown.custoOperacional,
       custoAnuncios: acc.custoAnuncios + linha.breakdown.custoAnuncios,
+      custoIA: acc.custoIA + linha.breakdown.custoIA,
     }),
-    { faturamento: 0, custoOperacional: 0, custoAnuncios: 0 },
+    { faturamento: 0, custoOperacional: 0, custoAnuncios: 0, custoIA: 0 },
   );
 
   return { mesChave, linhas, totalBreakdown: computeFinancials(totais) };
@@ -125,15 +129,16 @@ export async function dadosParaAgenteFinanceiro(meses = 6) {
   await requireFinance();
   const rows = (await listFinancialEntries()).filter((r) => r.entry.status === "confirmado");
 
-  const porMesEFuncionaria = new Map<string, Map<string, { faturamento: number; custoOperacional: number; custoAnuncios: number }>>();
+  const porMesEFuncionaria = new Map<string, Map<string, { faturamento: number; custoOperacional: number; custoAnuncios: number; custoIA: number }>>();
   for (const { entry, employeeName } of rows) {
     const mesChave = entry.week_start_date.slice(0, 7);
     if (!porMesEFuncionaria.has(mesChave)) porMesEFuncionaria.set(mesChave, new Map());
     const porFuncionaria = porMesEFuncionaria.get(mesChave)!;
-    const acc = porFuncionaria.get(employeeName) ?? { faturamento: 0, custoOperacional: 0, custoAnuncios: 0 };
+    const acc = porFuncionaria.get(employeeName) ?? { faturamento: 0, custoOperacional: 0, custoAnuncios: 0, custoIA: 0 };
     acc.faturamento += entry.faturamento;
     acc.custoOperacional += entry.custo_operacional;
     acc.custoAnuncios += entry.custo_anuncios;
+    acc.custoIA += entry.custo_ia;
     porFuncionaria.set(employeeName, acc);
   }
 
@@ -142,17 +147,18 @@ export async function dadosParaAgenteFinanceiro(meses = 6) {
   const linhas: string[] = [];
   for (const mesChave of mesesOrdenados.sort()) {
     const porFuncionaria = porMesEFuncionaria.get(mesChave)!;
-    let totalMes = { faturamento: 0, custoOperacional: 0, custoAnuncios: 0 };
+    let totalMes = { faturamento: 0, custoOperacional: 0, custoAnuncios: 0, custoIA: 0 };
     linhas.push(`\nMês ${mesChave}:`);
     for (const [nome, acc] of [...porFuncionaria.entries()].sort((a, b) => b[1].faturamento - a[1].faturamento)) {
       const breakdown = computeFinancials(acc);
       linhas.push(
-        `  ${nome}: faturamento ${formatBRL(breakdown.faturamento)}, custo operacional ${formatBRL(breakdown.custoOperacional)}, anúncios ${formatBRL(breakdown.custoAnuncios)}, imposto ${formatBRL(breakdown.imposto)}, comissão ${formatBRL(breakdown.comissao)}, variável ${formatBRL(breakdown.variavel)}, lucro líquido ${formatBRL(breakdown.lucroLiquido)}`,
+        `  ${nome}: faturamento ${formatBRL(breakdown.faturamento)}, custo de plataforma ${formatBRL(breakdown.custoOperacional)}, anúncios ${formatBRL(breakdown.custoAnuncios)}, tokens de IA ${formatBRL(breakdown.custoIA)}, imposto ${formatBRL(breakdown.imposto)}, comissão ${formatBRL(breakdown.comissao)}, variável ${formatBRL(breakdown.variavel)}, lucro líquido ${formatBRL(breakdown.lucroLiquido)}`,
       );
       totalMes = {
         faturamento: totalMes.faturamento + acc.faturamento,
         custoOperacional: totalMes.custoOperacional + acc.custoOperacional,
         custoAnuncios: totalMes.custoAnuncios + acc.custoAnuncios,
+        custoIA: totalMes.custoIA + acc.custoIA,
       };
     }
     const totalBreakdown = computeFinancials(totalMes);
@@ -174,6 +180,7 @@ export const FinancialEntrySchema = z
     faturamento: z.coerce.number().min(0, "Valor não pode ser negativo."),
     custoOperacional: z.coerce.number().min(0, "Valor não pode ser negativo."),
     custoAnuncios: z.coerce.number().min(0, "Valor não pode ser negativo."),
+    custoIA: z.coerce.number().min(0, "Valor não pode ser negativo.").optional(),
   })
   .refine((data) => data.weekEndDate >= data.weekStartDate, {
     message: "A data de saída não pode ser antes da data de entrada.",
@@ -194,6 +201,7 @@ export async function upsertFinancialEntry(input: z.infer<typeof FinancialEntryS
       faturamento: input.faturamento,
       custo_operacional: input.custoOperacional,
       custo_anuncios: input.custoAnuncios,
+      custo_ia: input.custoIA ?? 0,
       status: "confirmado",
       created_by: profile.id,
       atualizado_por: profile.id,
@@ -236,6 +244,7 @@ const BulkEntrySchema = z.object({
   recebido: z.coerce.number().min(0),
   custoOperacional: z.coerce.number().min(0),
   custoAnuncios: z.coerce.number().min(0),
+  custoIA: z.coerce.number().min(0),
   observacao: z.string().trim().optional(),
 });
 export type BulkEntryInput = z.infer<typeof BulkEntrySchema>;
@@ -263,6 +272,7 @@ export async function saveWeekEntriesBulk(input: {
       recebido: parsed.recebido,
       custo_operacional: parsed.custoOperacional,
       custo_anuncios: parsed.custoAnuncios,
+      custo_ia: parsed.custoIA,
       observacao: parsed.observacao ?? null,
       status: input.status,
       created_by: profile.id,
