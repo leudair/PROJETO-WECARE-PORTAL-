@@ -12,6 +12,7 @@ import {
   RadarIcon,
   SettingsIcon,
   BellIcon,
+  ShowcaseIcon,
   SiteIcon,
   TelegramIcon,
 } from "@/components/icons";
@@ -42,6 +43,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: "https://radar.portalwecare.com.br", label: "Radar", icon: <RadarIcon className="h-5 w-5" />, external: true },
     // Abaixo do Radar, a pedido: CRM da equipe, com acesso de W1 ao ultimo W cadastrado.
     { href: "/admin/crm", label: "CRM da equipe", icon: <CrmIcon className="h-5 w-5" /> },
+    { href: "/admin/vitrine", label: "Vitrine de Sites", icon: <ShowcaseIcon className="h-5 w-5" /> },
     { href: "https://t.me/agenciawecare_bot", label: "Bot de avisos", icon: <TelegramIcon className="h-5 w-5" />, external: true },
     // Agente conectado na plataforma (selecionar clientes por criterio, ver vendas da IA, etc) — ainda nao existe.
     { href: "#", label: "Agente", icon: <AiIcon className="h-5 w-5" />, disabled: true },

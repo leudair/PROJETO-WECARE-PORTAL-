@@ -284,6 +284,42 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["funcionarios_documentos"]["Insert"]>;
         Relationships: [];
       };
+      site_showcase: {
+        Row: {
+          id: string;
+          slug: string;
+          title: string;
+          niche: string;
+          description: string;
+          demo_url: string;
+          image_url: string | null;
+          price_hint: string | null;
+          notes: string | null;
+          highlight: boolean;
+          active: boolean;
+          sort_order: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          slug: string;
+          title: string;
+          niche: string;
+          description?: string;
+          demo_url: string;
+          image_url?: string | null;
+          price_hint?: string | null;
+          notes?: string | null;
+          highlight?: boolean;
+          active?: boolean;
+          sort_order?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["site_showcase"]["Insert"]>;
+        Relationships: [];
+      };
       crm_classificacao: {
         Row: {
           chave: string;

@@ -88,6 +88,17 @@ export function SiteIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function ShowcaseIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path d="M3 9 4 4h16l1 5" />
+      <path d="M3 9a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0" />
+      <path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9" />
+      <path d="M9 20v-5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v5" />
+    </Icon>
+  );
+}
+
 export function CrmIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Icon {...props}>
