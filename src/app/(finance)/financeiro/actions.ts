@@ -29,5 +29,6 @@ export async function saveFinancialEntryAction(
   }
 
   revalidatePath("/financeiro");
+  revalidatePath("/financeiro/lancamentos");
   return { success: "Lançamento salvo." };
 }

@@ -16,7 +16,7 @@ export default async function FuncionarioFinanceiroPage({ params }: { params: Pr
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/financeiro" className="text-xs text-muted hover:text-foreground">
+        <Link href="/financeiro/lancamentos" className="text-xs text-muted hover:text-foreground">
           ← Voltar ao financeiro
         </Link>
         <h1 className="mt-1 text-lg font-semibold text-foreground">{data.employeeName}</h1>

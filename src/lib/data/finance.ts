@@ -126,7 +126,8 @@ export async function relatorioFinanceiroMensal(mesChave: string) {
   await requireFinance();
   const rows = await listFinancialEntries();
 
-  const doMes = rows.filter((r) => r.entry.week_start_date.slice(0, 7) === mesChave);
+  // Rascunho nao vai pro fechamento da contabilidade — so semana confirmada.
+  const doMes = rows.filter((r) => r.entry.status === "confirmado" && r.entry.week_start_date.slice(0, 7) === mesChave);
 
   const porFuncionaria = new Map<
     string,
@@ -162,7 +163,7 @@ export async function relatorioFinanceiroMensal(mesChave: string) {
 // alem do que a tela financeira ja mostra.
 export async function dadosParaAgenteFinanceiro(meses = 6) {
   await requireFinance();
-  const rows = await listFinancialEntries();
+  const rows = (await listFinancialEntries()).filter((r) => r.entry.status === "confirmado");
 
   const porMesEFuncionaria = new Map<string, Map<string, { faturamento: number; custoOperacional: number; custoAnuncios: number }>>();
   for (const { entry, employeeName } of rows) {
@@ -219,6 +220,8 @@ export const FinancialEntrySchema = z
     path: ["weekEndDate"],
   });
 
+// Lancamento unico (modal antigo, por funcionaria) — continua entrando ja
+// confirmado, igual sempre funcionou antes do rascunho/confirmar existir.
 export async function upsertFinancialEntry(input: z.infer<typeof FinancialEntrySchema>) {
   const profile = await requireFinance();
   const supabase = await createClient();
@@ -231,11 +234,85 @@ export async function upsertFinancialEntry(input: z.infer<typeof FinancialEntryS
       faturamento: input.faturamento,
       custo_operacional: input.custoOperacional,
       custo_anuncios: input.custoAnuncios,
+      status: "confirmado",
       created_by: profile.id,
+      atualizado_por: profile.id,
+      confirmado_por: profile.id,
+      confirmado_em: new Date().toISOString(),
     },
     { onConflict: "employee_id,week_start_date" }
   );
 
+  if (error) throw error;
+}
+
+// Tela de lancamento em lote: uma linha por funcionaria pra uma semana so.
+// Campo vazio (sem registro nenhum pra essa semana) = pendencia; registro com
+// faturamento 0 = valor informado. Busca o que ja existe pra semana pedida e
+// cruza com a lista de funcionarias, pra UI saber quem ainda falta.
+export async function listWeekEntriesForBulk(weekStartDate: string) {
+  await requireFinance();
+  const supabase = await createClient();
+
+  const [{ data: employees, error: empError }, { data: entries, error: entriesError }] = await Promise.all([
+    supabase.from("profiles").select("id, full_name").eq("role", "employee").order("full_name", { ascending: true }),
+    supabase.from("financial_entries").select("*").eq("week_start_date", weekStartDate),
+  ]);
+  if (empError) throw empError;
+  if (entriesError) throw entriesError;
+
+  const entryByEmployee = new Map(entries.map((e) => [e.employee_id, e]));
+
+  return employees.map((emp) => ({
+    employeeId: emp.id,
+    employeeName: emp.full_name,
+    entry: entryByEmployee.get(emp.id) ?? null,
+  }));
+}
+
+const BulkEntrySchema = z.object({
+  employeeId: z.uuid(),
+  faturamento: z.coerce.number().min(0),
+  recebido: z.coerce.number().min(0),
+  custoOperacional: z.coerce.number().min(0),
+  custoAnuncios: z.coerce.number().min(0),
+  observacao: z.string().trim().optional(),
+});
+export type BulkEntryInput = z.infer<typeof BulkEntrySchema>;
+
+// Salva a semana inteira de uma vez (um upsert por linha preenchida, o resto
+// fica de fora e continua pendente). "confirmado" so acontece quando a
+// auxiliar aperta "Confirmar semana" — rascunho nao entra no resumo da
+// empresa nem na Visao geral do CEO.
+export async function saveWeekEntriesBulk(input: {
+  weekStartDate: string;
+  weekEndDate: string;
+  status: "rascunho" | "confirmado";
+  entries: BulkEntryInput[];
+}) {
+  const profile = await requireFinance();
+  const supabase = await createClient();
+
+  const linhas = input.entries.map((raw) => {
+    const parsed = BulkEntrySchema.parse(raw);
+    return {
+      employee_id: parsed.employeeId,
+      week_start_date: input.weekStartDate,
+      week_end_date: input.weekEndDate,
+      faturamento: parsed.faturamento,
+      recebido: parsed.recebido,
+      custo_operacional: parsed.custoOperacional,
+      custo_anuncios: parsed.custoAnuncios,
+      observacao: parsed.observacao ?? null,
+      status: input.status,
+      created_by: profile.id,
+      atualizado_por: profile.id,
+      ...(input.status === "confirmado" ? { confirmado_por: profile.id, confirmado_em: new Date().toISOString() } : {}),
+    };
+  });
+  if (linhas.length === 0) return;
+
+  const { error } = await supabase.from("financial_entries").upsert(linhas, { onConflict: "employee_id,week_start_date" });
   if (error) throw error;
 }
 
@@ -280,6 +357,27 @@ export async function upsertMonthlyRevenueEntry(input: z.infer<typeof MonthlyRev
   );
 
   if (error) throw error;
+}
+
+// Os 2 primeiros cartoes do resumo da empresa (faturamento e recebido) — so
+// conta lancamento confirmado, rascunho nunca entra aqui. O periodo e' pelo
+// week_start_date, igual a tela antiga ja fazia pra separar por mes.
+export async function resumoFaturamentoRecebido(periodoInicio: string, periodoFim: string) {
+  await requireFinance();
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("financial_entries")
+    .select("faturamento, recebido")
+    .eq("status", "confirmado")
+    .gte("week_start_date", periodoInicio)
+    .lte("week_start_date", periodoFim);
+  if (error) throw error;
+
+  return {
+    faturamentoTotal: data.reduce((s, e) => s + e.faturamento, 0),
+    recebidoTotal: data.reduce((s, e) => s + e.recebido, 0),
+  };
 }
 
 // Visivel para qualquer funcionario logado (nao so financeiro/admin) — a

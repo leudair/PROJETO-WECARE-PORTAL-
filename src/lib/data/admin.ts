@@ -594,12 +594,38 @@ export async function updateTemplate(stage: number, body: string) {
 
 // Historico de faturamento da empresa toda (nao por funcionaria), importado
 // dos relatorios VENDAS_EMPRESA — alimenta o grafico grande da Visao geral.
+//
+// A partir do mes em que o lancamento semanal por funcionaria passou a
+// existir (financial_entries), os dois numeros sao a mesma venda contada
+// duas vezes: uma importada aqui a mao, outra somada dos lancamentos
+// confirmados. Pra nao manter dois lugares de digitar o mesmo valor, meses
+// com lancamento confirmado usam a soma do financial_entries (mais fiel,
+// calculada na hora); meses antigos, sem lancamento nenhum, continuam vindo
+// do historico importado — senao o grafico perderia tudo antes de 2026.
 export async function listFaturamentoMensalEmpresa() {
   await requireAdmin();
   const supabase = await createClient();
-  const { data, error } = await supabase.from("faturamento_mensal_empresa").select("*").order("mes", { ascending: true });
-  if (error) throw error;
-  return data;
+
+  const [{ data: historico, error: historicoError }, { data: entries, error: entriesError }] = await Promise.all([
+    supabase.from("faturamento_mensal_empresa").select("*").order("mes", { ascending: true }),
+    supabase.from("financial_entries").select("week_start_date, faturamento").eq("status", "confirmado"),
+  ]);
+  if (historicoError) throw historicoError;
+  if (entriesError) throw entriesError;
+
+  const faturamentoPorMes = new Map<string, number>();
+  for (const e of entries) {
+    const mesChave = e.week_start_date.slice(0, 7);
+    faturamentoPorMes.set(mesChave, (faturamentoPorMes.get(mesChave) ?? 0) + e.faturamento);
+  }
+
+  const porMes = new Map<string, { mes: string; faturamento: number; lucro: number | null }>();
+  for (const linha of historico) porMes.set(linha.mes, { mes: linha.mes, faturamento: linha.faturamento, lucro: linha.lucro });
+  for (const [mesChave, faturamento] of faturamentoPorMes) {
+    porMes.set(mesChave, { mes: mesChave, faturamento, lucro: null });
+  }
+
+  return [...porMes.values()].sort((a, b) => a.mes.localeCompare(b.mes));
 }
 
 // Contatos organizados pelo histórico de 6 meses, por vendedora, importados
