@@ -1,7 +1,7 @@
 import { requireFinance } from "@/lib/data/auth";
 import { logout } from "@/app/logout-action";
 import { Sidebar, type SidebarNavItem } from "@/components/sidebar";
-import { AiIcon, DocumentsIcon, MeetingIcon, OverviewIcon, EmployeesIcon, FinanceIcon, ReceiptIcon, SiteIcon, TelegramIcon } from "@/components/icons";
+import { AiIcon, DocumentsIcon, InvoiceIcon, MeetingIcon, OverviewIcon, EmployeesIcon, FinanceIcon, ReceiptIcon, SiteIcon, TelegramIcon } from "@/components/icons";
 import { getEmployeeAiUrl, getEmployeeSiteUrl } from "@/lib/employee-site";
 
 const ROLE_LABEL: Record<string, string> = {
@@ -20,6 +20,9 @@ export default async function FinanceLayout({ children }: { children: React.Reac
     ...(canSeeAdmin ? [{ href: "/admin", label: "Visão geral", icon: <OverviewIcon className="h-5 w-5" /> }] : []),
     { href: "/financeiro", label: "Financeiro", icon: <FinanceIcon className="h-5 w-5" />, matchPrefix: true },
     { href: "/financeiro/despesas", label: "Despesas", icon: <ReceiptIcon className="h-5 w-5" /> },
+    // Ainda nao conectado a nenhuma API de emissao — fica visivel pra ela ja
+    // saber que vem por ai, igual Reuniao e o resto do "Em breve".
+    { href: "#", label: "Nota Fiscal", icon: <InvoiceIcon className="h-5 w-5" />, disabled: true },
     {
       href: "/financeiro/funcionarios",
       label: "Documentos",
