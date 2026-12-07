@@ -88,6 +88,15 @@ export function SiteIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function ReceiptIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path d="M6 3h12v18l-2.5-1.5L13 21l-1-1.5-1 1.5-2.5-1.5L6 21Z" />
+      <path d="M9 8h6M9 12h6M9 16h3" />
+    </Icon>
+  );
+}
+
 export function ShowcaseIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Icon {...props}>

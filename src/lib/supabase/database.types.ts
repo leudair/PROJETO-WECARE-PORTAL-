@@ -284,6 +284,70 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["funcionarios_documentos"]["Insert"]>;
         Relationships: [];
       };
+      despesas_fixas: {
+        Row: {
+          id: string;
+          descricao: string;
+          categoria: string;
+          valor_padrao: number;
+          dia_vencimento: number;
+          ativa: boolean;
+          created_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          descricao: string;
+          categoria: string;
+          valor_padrao: number;
+          dia_vencimento: number;
+          ativa?: boolean;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["despesas_fixas"]["Insert"]>;
+        Relationships: [];
+      };
+      despesas: {
+        Row: {
+          id: string;
+          despesa_fixa_id: string | null;
+          descricao: string;
+          categoria: string;
+          valor: number;
+          status: string;
+          vencimento: string | null;
+          vencimento_mes: string | null;
+          data_pagamento: string | null;
+          comprovante_path: string | null;
+          observacao: string | null;
+          created_by: string | null;
+          atualizado_por: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          despesa_fixa_id?: string | null;
+          descricao: string;
+          categoria: string;
+          valor: number;
+          status?: string;
+          vencimento?: string | null;
+          vencimento_mes?: string | null;
+          data_pagamento?: string | null;
+          comprovante_path?: string | null;
+          observacao?: string | null;
+          created_by?: string | null;
+          atualizado_por?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["despesas"]["Insert"]>;
+        Relationships: [];
+      };
       site_showcase: {
         Row: {
           id: string;
@@ -531,9 +595,15 @@ export interface Database {
           week_start_date: string;
           week_end_date: string;
           faturamento: number;
+          recebido: number;
           custo_operacional: number;
           custo_anuncios: number;
+          observacao: string | null;
+          status: string;
           created_by: string;
+          atualizado_por: string | null;
+          confirmado_por: string | null;
+          confirmado_em: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -543,9 +613,15 @@ export interface Database {
           week_start_date: string;
           week_end_date: string;
           faturamento: number;
+          recebido?: number;
           custo_operacional: number;
           custo_anuncios: number;
+          observacao?: string | null;
+          status?: string;
           created_by: string;
+          atualizado_por?: string | null;
+          confirmado_por?: string | null;
+          confirmado_em?: string | null;
           created_at?: string;
           updated_at?: string;
         };

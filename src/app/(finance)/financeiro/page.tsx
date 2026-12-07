@@ -1,122 +1,101 @@
 import Link from "next/link";
-import {
-  CUSTO_OPERACIONAL_ALERT_PCT,
-  TAX_RATE,
-  COMMISSION_RATE,
-  VARIABLE_RATE,
-  listEmployeesForFinance,
-  listFinancialEntries,
-} from "@/lib/data/finance";
 import { PageHeader } from "@/components/page-header";
-import { NewEntryModal } from "./new-entry-modal";
-import { CustoRankingButton } from "./custo-ranking-button";
-import { formatCurrency, formatWeekRange, MONTH_NAMES } from "./format";
+import { resumoFaturamentoRecebido } from "@/lib/data/finance";
+import { resumoDespesas } from "@/lib/data/despesas";
+import { formatDateRangeBR, formatMonthLabel, monthRange, shiftMonths, shiftWeeks, weekRange } from "@/lib/finance-dates";
+import { RegistrarDespesaButton } from "./despesas/registrar-despesa-button";
 
-export default async function FinanceiroPage() {
-  const [employees, rows] = await Promise.all([listEmployeesForFinance(), listFinancialEntries()]);
+function formatCurrency(value: number) {
+  return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
 
-  // Soma faturamento e custo operacional do mes atual por funcionaria (nao
-  // por lancamento semanal) — com varias semanas acumuladas, o ranking por
-  // lancamento ficava confuso demais; uma linha por pessoa, com o total do
-  // mes, e' o que da pra bater o olho e achar quem mais gasta.
-  const now = new Date();
-  const currentMonthKey = `${now.getFullYear()}-${now.getMonth()}`;
-  const currentMonthKeyPadded = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-  const monthLabel = `${MONTH_NAMES[now.getMonth()].toLowerCase()} de ${now.getFullYear()}`;
+export default async function ResumoFinanceiroPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ periodo?: string; data?: string }>;
+}) {
+  const { periodo: periodoParam, data: dataParam } = await searchParams;
+  const periodo = periodoParam === "semana" ? "semana" : "mes";
+  const dataRef = dataParam ?? new Date().toISOString().slice(0, 10);
 
-  const monthlyTotalsByEmployee = new Map<string, { employeeName: string; faturamento: number; custoOperacional: number }>();
-  for (const { entry, employeeName } of rows) {
-    const entryDate = new Date(`${entry.week_start_date}T00:00:00`);
-    const entryMonthKey = `${entryDate.getFullYear()}-${entryDate.getMonth()}`;
-    if (entryMonthKey !== currentMonthKey) continue;
+  const { start: inicio, end: fim } = periodo === "semana" ? weekRange(new Date(`${dataRef}T00:00:00`)) : monthRange(new Date(`${dataRef}T00:00:00`));
 
-    const acc = monthlyTotalsByEmployee.get(entry.employee_id) ?? { employeeName, faturamento: 0, custoOperacional: 0 };
-    acc.faturamento += entry.faturamento;
-    acc.custoOperacional += entry.custo_operacional;
-    monthlyTotalsByEmployee.set(entry.employee_id, acc);
-  }
+  const [{ faturamentoTotal, recebidoTotal }, { despesasPagas, contasAPagar }] = await Promise.all([
+    resumoFaturamentoRecebido(inicio, fim),
+    resumoDespesas(inicio, fim),
+  ]);
 
-  const custoRanking = [...monthlyTotalsByEmployee.values()]
-    .map(({ employeeName, faturamento, custoOperacional }) => ({
-      employeeName,
-      totalCustoOperacional: custoOperacional,
-      custoOperacionalPct: faturamento > 0 ? (custoOperacional / faturamento) * 100 : 0,
-    }))
-    .sort((a, b) => b.totalCustoOperacional - a.totalCustoOperacional);
+  const label = periodo === "semana" ? formatDateRangeBR(inicio, fim) : formatMonthLabel(inicio);
+  const anterior = periodo === "semana" ? shiftWeeks(dataRef, -1) : shiftMonths(dataRef, -1);
+  const proximo = periodo === "semana" ? shiftWeeks(dataRef, 1) : shiftMonths(dataRef, 1);
 
-  // Lista uma linha por funcionaria (nao por lancamento) — clica no nome e
-  // abre a historia completa dela em /financeiro/funcionario/[id], separada
-  // por mes. Evita misturar os lancamentos de todo mundo numa lista so.
-  const lastEntryByEmployee = new Map<string, (typeof rows)[number]>();
-  for (const row of rows) {
-    if (!lastEntryByEmployee.has(row.entry.employee_id)) {
-      lastEntryByEmployee.set(row.entry.employee_id, row);
-    }
-  }
-  const employeeList = [...lastEntryByEmployee.entries()]
-    .map(([employeeId, row]) => ({ employeeId, employeeName: row.employeeName, lastEntry: row }))
-    .sort((a, b) => a.employeeName.localeCompare(b.employeeName, "pt-BR"));
+  const query = (p: "semana" | "mes", d: string) => `/financeiro?periodo=${p}&data=${d}`;
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       <PageHeader
-        title="Financeiro"
-        description="Faturamento, custo operacional e custo de anúncios da semana — imposto, comissão, variável, saldo e lucro líquido calculados automaticamente."
+        title="Resumo"
+        description="Faturamento, recebido e despesas da empresa, de olho rápido."
         action={
           <>
-            <CustoRankingButton entries={custoRanking} alertThreshold={CUSTO_OPERACIONAL_ALERT_PCT} monthLabel={monthLabel} />
-            <a
-              href={`/api/financeiro/relatorio-pdf?mes=${currentMonthKeyPadded}`}
-              className="rounded-lg border border-white/10 bg-gradient-to-b from-surface-2 to-surface px-4 py-2.5 text-sm font-semibold text-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] transition hover:from-surface hover:to-surface-2"
-            >
-              📄 PDF do mês
-            </a>
             <Link
-              href="/financeiro/mensal"
-              className="rounded-lg border border-white/10 bg-gradient-to-b from-surface-2 to-surface px-4 py-2.5 text-sm font-semibold text-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] transition hover:from-surface hover:to-surface-2"
+              href="/financeiro/lancamento-semanal"
+              className="btn-glossy rounded-lg px-4 py-2.5 text-sm font-bold text-primary-foreground"
             >
-              📅 Faturamento mensal
+              + Lançar faturamento semanal
             </Link>
-            <NewEntryModal employees={employees} rates={{ tax: TAX_RATE, commission: COMMISSION_RATE, variable: VARIABLE_RATE }} />
+            <RegistrarDespesaButton />
           </>
         }
       />
 
-      <div>
-        <h2 className="mb-4 text-base font-bold text-foreground">Lançamentos por funcionária</h2>
-        <div className="space-y-2.5">
-          {employeeList.length === 0 && (
-            <div className="rounded-2xl border border-border bg-surface p-8 text-center text-sm text-muted">
-              Nenhum lançamento ainda.
-            </div>
-          )}
-          {employeeList.map(({ employeeId, employeeName, lastEntry }) => (
-            <Link
-              key={employeeId}
-              href={`/financeiro/funcionario/${employeeId}`}
-              className="card-glass group flex items-center justify-between gap-3 p-5 transition hover:border-primary/40"
-            >
-              <div className="flex min-w-0 items-center gap-3.5">
-                <span className="icon-orb h-10 w-10 shrink-0 text-sm font-bold text-white">
-                  {employeeName
-                    .split(" ")
-                    .filter(Boolean)
-                    .slice(0, 2)
-                    .map((p) => p[0]?.toUpperCase())
-                    .join("")}
-                </span>
-                <div className="min-w-0">
-                  <h3 className="font-bold text-foreground">{employeeName}</h3>
-                  <p className="mt-0.5 text-xs text-muted">
-                    Última semana: {formatWeekRange(lastEntry.entry.week_start_date, lastEntry.entry.week_end_date)} ·{" "}
-                    <span className="font-semibold text-green-400">{formatCurrency(lastEntry.breakdown.faturamento)}</span>
-                  </p>
-                </div>
-              </div>
-              <span className="shrink-0 text-lg text-muted transition group-hover:translate-x-0.5 group-hover:text-primary">→</span>
-            </Link>
-          ))}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <nav className="barra-vidro">
+          <Link href={query("semana", dataRef)} className={periodo === "semana" ? "ativo" : ""}>
+            Semana
+          </Link>
+          <Link href={query("mes", dataRef)} className={periodo === "mes" ? "ativo" : ""}>
+            Mês
+          </Link>
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <Link href={query(periodo, anterior)} className="rounded-lg border border-border px-3 py-1.5 text-sm text-foreground hover:bg-surface-2">
+            ←
+          </Link>
+          <span className="min-w-[180px] text-center text-sm font-semibold text-foreground">{label}</span>
+          <Link href={query(periodo, proximo)} className="rounded-lg border border-border px-3 py-1.5 text-sm text-foreground hover:bg-surface-2">
+            →
+          </Link>
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="card-glass p-5">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">Faturamento total</p>
+          <p className="mt-1 text-2xl font-bold text-foreground">{formatCurrency(faturamentoTotal)}</p>
+        </div>
+        <div className="card-glass p-5">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">Valor recebido</p>
+          <p className="mt-1 text-2xl font-bold text-green-400">{formatCurrency(recebidoTotal)}</p>
+        </div>
+        <div className="card-glass p-5">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">Despesas pagas</p>
+          <p className="mt-1 text-2xl font-bold text-foreground">{formatCurrency(despesasPagas)}</p>
+        </div>
+        <div className="card-glass p-5">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">Contas a pagar</p>
+          <p className="mt-1 text-2xl font-bold text-amber-400">{formatCurrency(contasAPagar)}</p>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-3 text-sm">
+        <Link href="/financeiro/lancamentos" className="rounded-lg border border-border px-4 py-2.5 font-medium text-foreground hover:bg-surface-2">
+          Ver lançamentos por funcionária →
+        </Link>
+        <Link href="/financeiro/despesas" className="rounded-lg border border-border px-4 py-2.5 font-medium text-foreground hover:bg-surface-2">
+          Ver todas as despesas →
+        </Link>
       </div>
     </div>
   );

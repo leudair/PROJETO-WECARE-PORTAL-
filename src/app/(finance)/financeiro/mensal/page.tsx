@@ -41,7 +41,7 @@ export default async function FaturamentoMensalPage() {
   return (
     <div className="space-y-8">
       <div>
-        <Link href="/financeiro" className="text-xs text-muted hover:text-foreground">
+        <Link href="/financeiro/lancamentos" className="text-xs text-muted hover:text-foreground">
           ← Voltar ao faturamento semanal
         </Link>
         <h1 className="mt-1 text-lg font-semibold text-foreground">Faturamento mensal</h1>
