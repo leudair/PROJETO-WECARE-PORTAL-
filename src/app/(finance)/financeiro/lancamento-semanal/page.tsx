@@ -13,9 +13,6 @@ export default async function LancamentoSemanalPage({ searchParams }: { searchPa
 
   return (
     <div className="space-y-6">
-      <Link href="/financeiro" className="text-xs text-muted hover:text-foreground">
-        ← Voltar ao resumo
-      </Link>
       <PageHeader
         title="Lançamento semanal"
         description="Uma tela só, com todas as funcionárias — sem abrir ficha por ficha."
