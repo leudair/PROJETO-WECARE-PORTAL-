@@ -63,9 +63,6 @@ export default async function DespesasPage({
 
   return (
     <div className="space-y-6">
-      <Link href="/financeiro" className="text-xs text-muted hover:text-foreground">
-        ← Voltar ao resumo
-      </Link>
       <PageHeader title="Despesas" description="Custos e pagamentos da empresa, do café ao aluguel." action={<RegistrarDespesaButton />} />
 
       <div className="flex flex-wrap items-center justify-between gap-3">

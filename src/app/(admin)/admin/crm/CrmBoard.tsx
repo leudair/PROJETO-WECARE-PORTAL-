@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { BackButton } from "@/components/back-button";
 import { sendCrmTelegramBlast } from "./actions";
 
 type Card = {
@@ -219,6 +220,7 @@ export default function CrmBoard({ columns, stats }: { columns: Column[]; stats:
       <div className="crm-board-in">
         <header className="crm-head">
           <div>
+            <BackButton />
             <h1>CRM da equipe</h1>
             <p>De W1 ao último W cadastrado — {totalCards} contato{totalCards === 1 ? "" : "s"} no board agora.</p>
           </div>

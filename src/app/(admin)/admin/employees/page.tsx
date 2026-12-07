@@ -1,6 +1,7 @@
 import { listEmployees } from "@/lib/data/admin";
 import { getCurrentProfile } from "@/lib/data/auth";
 import { getEmployeeAiUrl, getEmployeeSiteUrl } from "@/lib/employee-site";
+import { BackButton } from "@/components/back-button";
 import { EmployeeForm } from "./employee-form";
 import { NoticeForm } from "./notice-form";
 import { DeleteEmployeeButton } from "./delete-button";
@@ -17,6 +18,7 @@ export default async function EmployeesPage() {
 
   return (
     <div className="space-y-8">
+      <BackButton />
       <EmployeeForm canCreateManager={profile?.role === "admin"} />
 
       <div>
