@@ -160,6 +160,9 @@ export function BulkEntryTable({ weekStartDate, weekEndDate, linhasIniciais }: {
                 <th className="px-4 py-3">Faturamento</th>
                 <th className="px-4 py-3">Recebido</th>
                 <th className="px-4 py-3">Custo operacional</th>
+                <th className="px-4 py-3">Imposto (15%)</th>
+                <th className="px-4 py-3">Comissão (2,5%)</th>
+                <th className="px-4 py-3">Variável (4,5%)</th>
                 <th className="px-4 py-3">Custo anúncios</th>
                 <th className="px-4 py-3">Lucro líquido</th>
                 <th className="px-4 py-3">Observação</th>
@@ -207,6 +210,9 @@ export function BulkEntryTable({ weekStartDate, weekEndDate, linhasIniciais }: {
                         className={inputClass}
                       />
                     </td>
+                    <td className="px-4 py-2.5 text-muted">{formatCurrency(breakdown.imposto)}</td>
+                    <td className="px-4 py-2.5 text-muted">{formatCurrency(breakdown.comissao)}</td>
+                    <td className="px-4 py-2.5 text-muted">{formatCurrency(breakdown.variavel)}</td>
                     <td className="px-4 py-2.5">
                       <input
                         type="number"
@@ -222,9 +228,6 @@ export function BulkEntryTable({ weekStartDate, weekEndDate, linhasIniciais }: {
                       <span className={`font-semibold ${breakdown.lucroLiquido >= 0 ? "text-green-400" : "text-red-400"}`}>
                         {formatCurrency(breakdown.lucroLiquido)}
                       </span>
-                      <p className="text-[10px] text-muted" title="Imposto 15% + comissão 2,5% + variável 4,5%, já descontados">
-                        já com imposto e comissão
-                      </p>
                     </td>
                     <td className="px-4 py-2.5">
                       <input
