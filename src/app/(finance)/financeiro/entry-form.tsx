@@ -50,6 +50,7 @@ export function EntryForm({
   const [faturamento, setFaturamento] = useState(0);
   const [custoOperacional, setCustoOperacional] = useState(0);
   const [custoAnuncios, setCustoAnuncios] = useState(0);
+  const [custoIA, setCustoIA] = useState(0);
 
   useEffect(() => {
     if (state?.success) onSaved?.();
@@ -59,9 +60,9 @@ export function EntryForm({
     const imposto = faturamento * rates.tax;
     const comissao = faturamento * rates.commission;
     const variavel = faturamento * rates.variable;
-    const lucroLiquido = faturamento - custoOperacional - custoAnuncios - imposto - comissao - variavel;
+    const lucroLiquido = faturamento - custoOperacional - custoAnuncios - custoIA - imposto - comissao - variavel;
     return { imposto, comissao, variavel, lucroLiquido };
-  }, [faturamento, custoOperacional, custoAnuncios, rates]);
+  }, [faturamento, custoOperacional, custoAnuncios, custoIA, rates]);
 
   return (
     <form action={formAction} className="space-y-5">
@@ -96,7 +97,7 @@ export function EntryForm({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <label className="text-xs font-semibold text-foreground">Faturamento (R$)</label>
           <input
@@ -110,7 +111,7 @@ export function EntryForm({
           />
         </div>
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-foreground">Custo operacional/mercadoria (R$)</label>
+          <label className="text-xs font-semibold text-foreground">Custo de plataforma (R$)</label>
           <input
             type="number"
             name="custoOperacional"
@@ -119,6 +120,18 @@ export function EntryForm({
             step="0.01"
             className={inputClass}
             onChange={(e) => setCustoOperacional(Number(e.target.value) || 0)}
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="text-xs font-semibold text-foreground">Custo em tokens (R$)</label>
+          <input
+            type="number"
+            name="custoIA"
+            required
+            min="0"
+            step="0.01"
+            className={inputClass}
+            onChange={(e) => setCustoIA(Number(e.target.value) || 0)}
           />
         </div>
         <div className="space-y-1.5">
@@ -138,7 +151,7 @@ export function EntryForm({
       {faturamento > 0 && (
         <div className="rounded-xl border border-white/10 bg-gradient-to-br from-background to-surface p-4 shadow-inner">
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Resumo estimado</p>
-          <div className="grid grid-cols-2 gap-2 text-xs text-muted sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 text-xs text-muted sm:grid-cols-5">
             <p>
               Imposto: <span className="text-foreground">{formatCurrency(preview.imposto)}</span>
             </p>
@@ -147,6 +160,9 @@ export function EntryForm({
             </p>
             <p>
               Variável: <span className="text-foreground">{formatCurrency(preview.variavel)}</span>
+            </p>
+            <p>
+              Tokens: <span className="text-foreground">{formatCurrency(custoIA)}</span>
             </p>
             <p>
               Anúncios: <span className="text-foreground">{formatCurrency(custoAnuncios)}</span>

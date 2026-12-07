@@ -13,6 +13,7 @@ type LinhaInicial = {
     recebido: number;
     custo_operacional: number;
     custo_anuncios: number;
+    custo_ia: number;
     observacao: string | null;
     status: string;
   } | null;
@@ -23,6 +24,7 @@ type LinhaEstado = {
   recebido: string;
   custoOperacional: string;
   custoAnuncios: string;
+  custoIA: string;
   observacao: string;
   jaTinhaLancamento: boolean;
   statusSalvo: "rascunho" | "confirmado" | null;
@@ -51,6 +53,7 @@ export function BulkEntryTable({ weekStartDate, weekEndDate, linhasIniciais }: {
           recebido: l.entry ? String(l.entry.recebido) : "",
           custoOperacional: l.entry ? String(l.entry.custo_operacional) : "",
           custoAnuncios: l.entry ? String(l.entry.custo_anuncios) : "",
+          custoIA: l.entry ? String(l.entry.custo_ia) : "",
           observacao: l.entry?.observacao ?? "",
           jaTinhaLancamento: Boolean(l.entry),
           statusSalvo: l.entry?.status === "confirmado" ? "confirmado" : l.entry ? "rascunho" : null,
@@ -70,6 +73,7 @@ export function BulkEntryTable({ weekStartDate, weekEndDate, linhasIniciais }: {
       faturamento: parseNum(estado.faturamento || "0"),
       custoOperacional: parseNum(estado.custoOperacional || "0"),
       custoAnuncios: parseNum(estado.custoAnuncios || "0"),
+      custoIA: parseNum(estado.custoIA || "0"),
     });
   }
 
@@ -98,6 +102,7 @@ export function BulkEntryTable({ weekStartDate, weekEndDate, linhasIniciais }: {
           recebido: parseNum(estado.recebido || "0"),
           custoOperacional: parseNum(estado.custoOperacional || "0"),
           custoAnuncios: parseNum(estado.custoAnuncios || "0"),
+          custoIA: parseNum(estado.custoIA || "0"),
           observacao: estado.observacao || undefined,
         };
       });
@@ -151,19 +156,24 @@ export function BulkEntryTable({ weekStartDate, weekEndDate, linhasIniciais }: {
         )}
       </div>
 
+      <p className="text-xs text-muted">
+        Só precisa digitar faturamento, custo de plataforma, custo em tokens e anúncios — imposto, comissão, variável e lucro líquido saem sozinhos do faturamento.
+      </p>
+
       <div className="card-glass overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[800px] text-sm">
+          <table className="w-full min-w-[1000px] text-sm">
             <thead className="bg-surface-2 text-left text-xs font-semibold uppercase tracking-wide text-muted">
               <tr>
                 <th className="px-4 py-3">Funcionária</th>
                 <th className="px-4 py-3">Faturamento</th>
                 <th className="px-4 py-3">Recebido</th>
-                <th className="px-4 py-3">Custo operacional</th>
+                <th className="px-4 py-3">Custo de plataforma</th>
+                <th className="px-4 py-3">Custo em tokens</th>
+                <th className="px-4 py-3">Custo anúncios</th>
                 <th className="px-4 py-3">Imposto (15%)</th>
                 <th className="px-4 py-3">Comissão (2,5%)</th>
                 <th className="px-4 py-3">Variável (4,5%)</th>
-                <th className="px-4 py-3">Custo anúncios</th>
                 <th className="px-4 py-3">Lucro líquido</th>
                 <th className="px-4 py-3">Observação</th>
                 <th className="px-4 py-3">Status</th>
@@ -210,9 +220,17 @@ export function BulkEntryTable({ weekStartDate, weekEndDate, linhasIniciais }: {
                         className={inputClass}
                       />
                     </td>
-                    <td className="px-4 py-2.5 text-muted">{formatCurrency(breakdown.imposto)}</td>
-                    <td className="px-4 py-2.5 text-muted">{formatCurrency(breakdown.comissao)}</td>
-                    <td className="px-4 py-2.5 text-muted">{formatCurrency(breakdown.variavel)}</td>
+                    <td className="px-4 py-2.5">
+                      <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={estado.custoIA}
+                        onChange={(e) => atualizar(l.employeeId, "custoIA", e.target.value)}
+                        placeholder="0,00"
+                        className={inputClass}
+                      />
+                    </td>
                     <td className="px-4 py-2.5">
                       <input
                         type="number"
@@ -224,6 +242,9 @@ export function BulkEntryTable({ weekStartDate, weekEndDate, linhasIniciais }: {
                         className={inputClass}
                       />
                     </td>
+                    <td className="px-4 py-2.5 text-muted">{formatCurrency(breakdown.imposto)}</td>
+                    <td className="px-4 py-2.5 text-muted">{formatCurrency(breakdown.comissao)}</td>
+                    <td className="px-4 py-2.5 text-muted">{formatCurrency(breakdown.variavel)}</td>
                     <td className="px-4 py-2.5">
                       <span className={`font-semibold ${breakdown.lucroLiquido >= 0 ? "text-green-400" : "text-red-400"}`}>
                         {formatCurrency(breakdown.lucroLiquido)}

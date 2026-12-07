@@ -16,6 +16,7 @@ export async function saveFinancialEntryAction(
     faturamento: formData.get("faturamento"),
     custoOperacional: formData.get("custoOperacional"),
     custoAnuncios: formData.get("custoAnuncios"),
+    custoIA: formData.get("custoIA"),
   });
 
   if (!parsed.success) {
