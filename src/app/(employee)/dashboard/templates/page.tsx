@@ -1,10 +1,12 @@
 import { listTemplates } from "@/lib/data/contacts";
+import { BackButton } from "@/components/back-button";
 
 export default async function TemplatesPage() {
   const templates = await listTemplates();
 
   return (
     <div className="space-y-4">
+      <BackButton />
       <div>
         <h2 className="text-sm font-semibold text-foreground">Mensagens do funil de lead</h2>
         <p className="text-sm text-muted">

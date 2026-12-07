@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { listModelos } from "@/lib/data/vitrine";
 import { NICHOS } from "@/lib/vitrine-nichos";
+import { BackButton } from "@/components/back-button";
 import { ModeloCard } from "./modelo-card";
 
 export default async function VitrinePage({
@@ -27,7 +28,8 @@ export default async function VitrinePage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">Vitrine de Sites</h1>
+        <BackButton />
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground">Vitrine de Sites</h1>
         <p className="mt-1 text-sm text-muted">Escolha um modelo e envie a demonstração para o cliente.</p>
       </div>
 

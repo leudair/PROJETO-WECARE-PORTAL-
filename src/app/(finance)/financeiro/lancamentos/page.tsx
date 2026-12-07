@@ -59,9 +59,6 @@ export default async function LancamentosPage() {
 
   return (
     <div className="space-y-10">
-      <Link href="/financeiro" className="text-xs text-muted hover:text-foreground">
-        ← Voltar ao resumo
-      </Link>
       <PageHeader
         title="Financeiro"
         description="Faturamento, custo operacional e custo de anúncios da semana — imposto, comissão, variável, saldo e lucro líquido calculados automaticamente."
