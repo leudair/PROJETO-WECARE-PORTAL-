@@ -91,16 +91,11 @@ export function ModeloForm({
         <textarea name="description" rows={2} defaultValue={defaultValues?.description} className={inputClass} />
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-foreground">Preço sugerido</label>
-          <input name="priceHint" placeholder="a partir de R$ 3.500" defaultValue={defaultValues?.price_hint ?? ""} className={inputClass} />
-        </div>
-        <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-foreground">Ordem</label>
-          <input type="number" name="sortOrder" defaultValue={defaultValues?.sort_order ?? 0} className={inputClass} />
-        </div>
+      <div className="space-y-1.5">
+        <label className="text-xs font-semibold text-foreground">Preço sugerido</label>
+        <input name="priceHint" placeholder="a partir de R$ 3.500" defaultValue={defaultValues?.price_hint ?? ""} className={inputClass} />
       </div>
+      <input type="hidden" name="sortOrder" value={defaultValues?.sort_order ?? 0} />
 
       <div className="space-y-1.5">
         <label className="text-xs font-semibold text-foreground">Observações internas (não aparece pro cliente)</label>

@@ -24,9 +24,20 @@ type Modelo = {
 export function ModeloRow({ modelo }: { modelo: Modelo }) {
   const [editando, setEditando] = useState(false);
   const [carregando, setCarregando] = useState(false);
+  const [copiado, setCopiado] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const editarAction = atualizarModeloAction.bind(null, modelo.id);
+
+  async function copiarLink() {
+    try {
+      await navigator.clipboard.writeText(`https://portalwecare.com.br/demo/${modelo.slug}`);
+      setCopiado(true);
+      setTimeout(() => setCopiado(false), 2000);
+    } catch {
+      // clipboard indisponivel — ignora
+    }
+  }
 
   async function alternar(campo: "active" | "highlight", valor: boolean) {
     setCarregando(true);
@@ -98,14 +109,24 @@ export function ModeloRow({ modelo }: { modelo: Modelo }) {
       </td>
       <td className="px-5 py-3 text-muted">{modelo.niche}</td>
       <td className="px-5 py-3">
-        <button
-          type="button"
-          onClick={() => alternar("active", !modelo.active)}
-          disabled={carregando}
-          className={`rounded-full px-2.5 py-1 text-xs font-semibold ${modelo.active ? "bg-green-500/15 text-green-400" : "bg-surface-2 text-muted"}`}
-        >
-          {modelo.active ? "Ativo" : "Inativo"}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => alternar("active", !modelo.active)}
+            disabled={carregando}
+            className={`rounded-full px-2.5 py-1 text-xs font-semibold ${modelo.active ? "bg-green-500/15 text-green-400" : "bg-surface-2 text-muted"}`}
+          >
+            {modelo.active ? "Ativo" : "Inativo"}
+          </button>
+          <button
+            type="button"
+            onClick={copiarLink}
+            title="Copiar link de demonstração pro cliente"
+            className="rounded-lg border border-border px-2 py-1 text-xs font-medium text-muted hover:bg-surface-2 hover:text-foreground"
+          >
+            {copiado ? "Copiado!" : "Copiar link"}
+          </button>
+        </div>
       </td>
       <td className="px-5 py-3">
         <button
