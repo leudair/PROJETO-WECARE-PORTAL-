@@ -4,6 +4,7 @@ import { useState } from "react";
 
 type Modelo = {
   id: string;
+  slug: string;
   title: string;
   niche: string;
   description: string;
@@ -14,9 +15,15 @@ type Modelo = {
   highlight: boolean;
 };
 
-function mensagemWhatsapp(demoUrl: string) {
+// Link que vai pro cliente: com a cara da WeCare (/demo/<slug>), nunca o link
+// cru do uberdesigner.ai — ver src/app/demo/[slug]/page.tsx.
+function linkParaCliente(slug: string) {
+  return `https://portalwecare.com.br/demo/${slug}`;
+}
+
+function mensagemWhatsapp(link: string) {
   return (
-    `Olá! Separei um modelo de site que combina com o seu negócio. Dá uma olhada (funciona no celular também): ${demoUrl}\n\n` +
+    `Olá! Separei um modelo de site que combina com o seu negócio. Dá uma olhada (funciona no celular também): ${link}\n\n` +
     `Esse é um ponto de partida: adaptamos cores, textos, fotos e informações para a sua marca. O que achou?`
   );
 }
@@ -24,10 +31,11 @@ function mensagemWhatsapp(demoUrl: string) {
 export function ModeloCard({ modelo }: { modelo: Modelo }) {
   const [copiado, setCopiado] = useState(false);
   const [mostrarNotas, setMostrarNotas] = useState(false);
+  const link = linkParaCliente(modelo.slug);
 
   async function copiarLink() {
     try {
-      await navigator.clipboard.writeText(modelo.demo_url);
+      await navigator.clipboard.writeText(link);
       setCopiado(true);
       setTimeout(() => setCopiado(false), 2000);
     } catch {
@@ -75,7 +83,7 @@ export function ModeloCard({ modelo }: { modelo: Modelo }) {
 
         <div className="mt-2 flex flex-col gap-2">
           <a
-            href={modelo.demo_url}
+            href={link}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-glossy w-full rounded-lg py-2 text-center text-sm font-bold text-primary-foreground"
@@ -91,7 +99,7 @@ export function ModeloCard({ modelo }: { modelo: Modelo }) {
               {copiado ? "Link copiado!" : "Copiar link"}
             </button>
             <a
-              href={`https://wa.me/?text=${encodeURIComponent(mensagemWhatsapp(modelo.demo_url))}`}
+              href={`https://wa.me/?text=${encodeURIComponent(mensagemWhatsapp(link))}`}
               target="_blank"
               rel="noopener noreferrer"
               className="flex-1 rounded-lg border border-border px-3 py-2 text-center text-xs font-medium text-foreground hover:bg-surface-2"

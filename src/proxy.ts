@@ -5,6 +5,12 @@ import { supabaseCookieOptions } from "@/lib/supabase/cookie-options";
 
 const PUBLIC_PATHS = ["/login", "/esqueci-senha", "/confirmar-redefinicao"];
 
+// Paginas publicas por prefixo, abertas mesmo sem sessao, mas que NAO
+// redirecionam quem ja esta logado (diferente de PUBLIC_PATHS acima) — ex:
+// a vendedora pode abrir o proprio link de demonstracao enquanto logada, pra
+// conferir antes de mandar pro cliente.
+const PUBLIC_PREFIXES = ["/demo/"];
+
 // /redefinir-senha nao entra em PUBLIC_PATHS de proposito: ela so funciona
 // com a sessao de recuperacao criada pelo clique em /confirmar-redefinicao
 // (ver confirmar-redefinicao/actions.ts). Como PUBLIC_PATHS redireciona
@@ -43,8 +49,9 @@ export async function proxy(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
   const isPublicPath = PUBLIC_PATHS.includes(pathname);
+  const isPublicPrefix = PUBLIC_PREFIXES.some((p) => pathname.startsWith(p));
 
-  if (!user && !isPublicPath) {
+  if (!user && !isPublicPath && !isPublicPrefix) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);
