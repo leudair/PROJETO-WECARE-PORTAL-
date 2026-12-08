@@ -15,9 +15,12 @@ type Modelo = {
   highlight: boolean;
 };
 
-// Link que vai pro cliente: com a cara da WeCare (/demo/<slug>), nunca o link
-// cru do uberdesigner.ai — ver src/app/demo/[slug]/page.tsx.
-function linkParaCliente(slug: string) {
+// Link que vai pro cliente: nunca o link cru do uberdesigner.ai. Modelo ja
+// montado de verdade (demo_url aponta pro nosso dominio da Vitrine) usa o
+// link direto; o resto continua no fallback /demo/<slug> (iframe) — ver
+// src/app/demo/[slug]/page.tsx e src/app/vitrine-sites/registry.tsx.
+function linkParaCliente(slug: string, demoUrl: string) {
+  if (demoUrl.startsWith("https://sites.agenciawecare.com.br/")) return demoUrl;
   return `https://portalwecare.com.br/demo/${slug}`;
 }
 
@@ -31,7 +34,7 @@ function mensagemWhatsapp(link: string) {
 export function ModeloCard({ modelo }: { modelo: Modelo }) {
   const [copiado, setCopiado] = useState(false);
   const [mostrarNotas, setMostrarNotas] = useState(false);
-  const link = linkParaCliente(modelo.slug);
+  const link = linkParaCliente(modelo.slug, modelo.demo_url);
 
   async function copiarLink() {
     try {

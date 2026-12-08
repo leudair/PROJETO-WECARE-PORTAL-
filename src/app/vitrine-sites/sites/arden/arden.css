@@ -1,0 +1,1036 @@
+/* ==========================================================================
+   The Arden — Homepage (adaptado do prompt original do UberDesigner)
+   1rem = 10 design px at the 1444px artboard width; the whole layout scales
+   proportionally with the viewport (see --vw, set from JS).
+   ========================================================================== */
+
+:root {
+  --c-wine: #762945;
+  --c-rose: #ac6468;
+  --c-blush: #dbb8b1;
+  --c-coral: #dc525a;
+  --c-ivory: #fffaf2;
+  --c-sand: #f3e5ce;
+  --c-linen: #eee2ce;
+  --c-line: #d1bebe;
+  --c-panel-line: rgba(85, 101, 106, 0.1);
+
+  --c-card-materials: #fae7e7;
+  --c-row-materials: #fae6e7;
+  --c-card-silence: #fcf5ee;
+  --c-row-silence: #fdf5ed;
+  --c-card-amenities: #a66361;
+  --c-card-concierge: #fcf6ee;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --hero-pin: 18rem;
+  --header-h: 9.9rem;
+}
+
+/* ---------- Reset (escopado na pagina do Arden) ---------- */
+.arden-root,
+.arden-root *,
+.arden-root *::before,
+.arden-root *::after {
+  box-sizing: border-box;
+}
+.arden-root h1,
+.arden-root h2,
+.arden-root h3,
+.arden-root p,
+.arden-root dl,
+.arden-root dd,
+.arden-root figure {
+  margin: 0;
+}
+.arden-root h1,
+.arden-root h2,
+.arden-root h3 {
+  font: inherit;
+}
+.arden-root img {
+  display: block;
+  max-width: none;
+}
+.arden-root a {
+  color: inherit;
+  text-decoration: none;
+}
+.arden-root button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+html:has(.arden-root) {
+  font-size: calc(var(--vw, 100vw) / 144.4);
+  background: var(--c-ivory);
+}
+
+.arden-root {
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
+  font-weight: 400;
+  font-variation-settings: "opsz" 14;
+  color: var(--c-wine);
+  background: var(--c-ivory);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.arden-root ::selection {
+  background: var(--c-wine);
+  color: var(--c-ivory);
+}
+
+.arden-root :focus-visible {
+  outline: 1px solid var(--c-coral);
+  outline-offset: 0.4rem;
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Shared atoms
+   ========================================================================== */
+
+.arden-root .muted {
+  color: var(--c-blush);
+}
+
+.arden-root .label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  align-self: flex-start;
+  font-family: var(--font-poppins), var(--font-dm-sans), sans-serif;
+  font-weight: 500;
+  font-size: 1.4rem;
+  line-height: 2.6rem;
+  color: var(--c-rose);
+  text-transform: lowercase;
+  white-space: nowrap;
+}
+.arden-root .label i {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 0.4rem;
+  background: currentColor;
+  flex: none;
+}
+.arden-root .label--plain {
+  display: block;
+}
+
+/* Button: colour wipes up from the bottom on hover */
+.arden-root .btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 4rem;
+  padding: 1rem 1.6rem;
+  font-weight: 500;
+  font-size: 1.4rem;
+  line-height: 1.8rem;
+  white-space: nowrap;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  transition: color 0.6s var(--ease-expo);
+}
+.arden-root .btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--btn-fill);
+  transform: translate3d(0, 101%, 0);
+  transition: transform 0.6s var(--ease-expo);
+}
+.arden-root .btn:hover::before,
+.arden-root .btn:focus-visible::before {
+  transform: none;
+}
+.arden-root .btn:hover,
+.arden-root .btn:focus-visible {
+  color: var(--btn-fg-hover);
+}
+.arden-root .btn span {
+  position: relative;
+}
+
+.arden-root .btn--light {
+  --btn-bg: var(--c-ivory);
+  --btn-fg: var(--c-wine);
+  --btn-fill: var(--c-wine);
+  --btn-fg-hover: var(--c-ivory);
+}
+.arden-root .btn--rose {
+  --btn-bg: var(--c-rose);
+  --btn-fg: var(--c-linen);
+  --btn-fill: var(--c-wine);
+  --btn-fg-hover: var(--c-ivory);
+}
+
+.arden-root .nav-link,
+.arden-root .link-arrow__text {
+  position: relative;
+}
+.arden-root .nav-link::after,
+.arden-root .link-arrow__text::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.2rem;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.6s var(--ease-expo);
+}
+.arden-root .nav-link:hover::after,
+.arden-root .nav-link:focus-visible::after,
+.arden-root .link-arrow:hover .link-arrow__text::after,
+.arden-root .link-arrow:focus-visible .link-arrow__text::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+.arden-root .link-arrow {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.6rem;
+  height: 4rem;
+  padding: 1rem 0;
+  font-weight: 500;
+  font-size: 1.4rem;
+  line-height: 1.8rem;
+  color: var(--c-coral);
+  white-space: nowrap;
+}
+.arden-root .link-arrow__icon {
+  display: inline-block;
+  transition: transform 0.6s var(--ease-expo);
+}
+.arden-root .link-arrow:hover .link-arrow__icon,
+.arden-root .link-arrow:focus-visible .link-arrow__icon {
+  transform: translateX(0.4rem);
+}
+
+/* ==========================================================================
+   Header
+   ========================================================================== */
+
+.arden-root .site-header {
+  display: flex;
+  align-items: center;
+  gap: 7.2rem;
+  padding: 4rem;
+  border-bottom: 1px solid transparent;
+}
+.arden-root .site-header__logo img {
+  width: 7.87188rem;
+  height: 1.6rem;
+}
+.arden-root .site-header__nav {
+  display: flex;
+  align-items: center;
+  gap: 6.4rem;
+  font-weight: 500;
+  font-size: 1.4rem;
+  line-height: 1.8rem;
+  white-space: nowrap;
+}
+
+.arden-root .site-header--hero {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 2;
+  border-bottom-color: var(--c-wine);
+  transition: opacity 0.7s var(--ease-out);
+}
+.arden-root.js .site-header--hero {
+  opacity: 0;
+}
+.arden-root.is-loaded .site-header--hero {
+  opacity: 1;
+}
+
+.arden-root .site-header--content {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  margin-bottom: calc(var(--header-h) * -1);
+  background: var(--c-ivory);
+  border-bottom-color: var(--c-line);
+  transition: transform var(--header-dur) var(--ease-expo);
+}
+.arden-root .site-header--content.is-hidden {
+  transform: translate3d(0, -101%, 0);
+}
+
+.arden-root {
+  --header-offset: var(--header-h);
+  --header-dur: 0.6s;
+}
+.arden-root.header-hidden {
+  --header-offset: 0px;
+}
+
+/* ==========================================================================
+   Hero scene
+   ========================================================================== */
+
+.arden-root .hero-scene {
+  position: relative;
+}
+
+.arden-root .hero-pin {
+  position: relative;
+  z-index: 1;
+  height: calc(100vh + var(--hero-pin));
+}
+
+.arden-root .hero {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--c-sand);
+}
+
+.arden-root .hero__media {
+  position: absolute;
+  left: -36.2rem;
+  top: -0.1rem;
+  width: 186.8rem;
+  height: 124.1rem;
+  min-height: calc(100% + 0.1rem);
+  will-change: transform;
+}
+.arden-root .hero__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  transition: opacity 0.9s var(--ease-out);
+}
+.arden-root.js .hero__media img {
+  opacity: 0;
+}
+.arden-root.js .hero__media img.is-ready {
+  opacity: 1;
+}
+
+.arden-root .hero__content {
+  position: absolute;
+  left: 4rem;
+  top: 13rem;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2.4rem;
+  will-change: transform;
+}
+.arden-root .hero__title {
+  font-weight: 500;
+  font-size: 9.6rem;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.arden-root .hero__title .line__inner {
+  transition-duration: 1.1s;
+}
+.arden-root .hero__title .line + .line .line__inner {
+  --line-delay: 110ms;
+}
+
+.arden-root .hero__cta {
+  transition:
+    opacity 0.8s var(--ease-out) 0.22s,
+    transform 1s var(--ease-expo) 0.22s,
+    color 0.6s var(--ease-expo);
+}
+.arden-root.js .hero__cta {
+  opacity: 0;
+  transform: translate3d(0, 0.8rem, 0);
+}
+.arden-root.is-loaded .hero__cta {
+  opacity: 1;
+  transform: none;
+}
+
+.arden-root .details {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  height: 45.8rem;
+  background: var(--c-linen);
+}
+.arden-root .details__panel {
+  position: relative;
+  flex: none;
+  width: 50%;
+  border-bottom: 1px solid var(--c-panel-line);
+}
+.arden-root .details__panel--info {
+  display: flex;
+  align-items: flex-start;
+  gap: 12.8rem;
+  padding: 4rem 4rem 0;
+  overflow: hidden;
+}
+.arden-root .details__address {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+.arden-root .details__street {
+  font-size: 4.8rem;
+  line-height: 1.2;
+  letter-spacing: -0.096rem;
+}
+.arden-root .details__lede {
+  font-size: 2.4rem;
+  line-height: 1.1;
+  letter-spacing: -0.048rem;
+  color: var(--c-rose);
+}
+.arden-root .details__counts {
+  flex: none;
+  width: 8.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3.6rem;
+}
+
+.arden-root .stats-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  z-index: 3;
+  height: 36rem;
+  padding: 4rem;
+  background: var(--c-wine);
+  border-bottom: 1px solid var(--c-panel-line);
+  overflow: hidden;
+  will-change: transform;
+}
+.arden-root .stats-panel__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 4.8rem;
+  height: 8.4rem;
+}
+.arden-root .stats-panel__pair {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2.4rem;
+}
+.arden-root .stats-panel__pair .stat {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.arden-root .stat--area {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.arden-root .stat--area .label {
+  margin-bottom: -0.6rem;
+}
+
+.arden-root .stat__value {
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.arden-root .stat__value--md {
+  font-size: 4.8rem;
+  letter-spacing: -0.096rem;
+}
+.arden-root .stat__value--xl {
+  font-size: 7.2rem;
+  letter-spacing: -0.144rem;
+}
+.arden-root .stats-panel .stat__value {
+  color: var(--c-blush);
+}
+
+/* ==========================================================================
+   Content
+   ========================================================================== */
+
+.arden-root .content {
+  position: relative;
+  z-index: 4;
+}
+
+.arden-root .residences {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8rem;
+  padding: 14rem 4rem 12rem;
+  background: var(--c-ivory);
+}
+.arden-root .residences__intro {
+  width: 90rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+.arden-root .residences__lead {
+  font-size: 4.8rem;
+  line-height: 1.2;
+  letter-spacing: -0.096rem;
+}
+
+.arden-root .residence-cards {
+  display: flex;
+}
+
+.arden-root .residence-card {
+  position: relative;
+  flex: none;
+  width: 45.33333rem;
+  height: 70rem;
+  padding: 0 3.2rem;
+  display: flex;
+  flex-direction: column;
+}
+.arden-root .residence-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: var(--c-line);
+  transform-origin: 50% 0;
+}
+.arden-root .residence-card__area {
+  position: absolute;
+  top: 0;
+  right: 2rem;
+  font-size: 4.8rem;
+  line-height: 1.2;
+  letter-spacing: -0.096rem;
+  color: var(--c-blush);
+  white-space: nowrap;
+  transition: color 0.6s var(--ease-expo);
+}
+.arden-root .residence-card:hover .residence-card__area {
+  color: var(--c-rose);
+}
+
+.arden-root .residence-card__plan {
+  position: absolute;
+}
+.arden-root .residence-card__plan img {
+  transition: transform 0.6s var(--ease-expo);
+}
+.arden-root .residence-card:hover .residence-card__plan img {
+  transform: translate3d(0, -0.6rem, 0);
+}
+
+.arden-root .residence-card__plan--suite {
+  left: 12.385rem;
+  top: 12.7rem;
+  width: 20.3256rem;
+  height: 27.8896rem;
+}
+.arden-root .residence-card__plan--suite img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 27.8896rem;
+  height: 20.3256rem;
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.arden-root .residence-card:hover .residence-card__plan--suite img {
+  transform: translate(-50%, calc(-50% - 0.6rem)) rotate(90deg);
+}
+
+.arden-root .residence-card__plan--residence {
+  left: 8.437rem;
+  top: 15.386rem;
+}
+.arden-root .residence-card__plan--residence img {
+  width: 28.4086rem;
+  height: 25.0056rem;
+}
+
+.arden-root .residence-card__plan--penthouse {
+  left: 5.506rem;
+  top: 10.2rem;
+}
+.arden-root .residence-card__plan--penthouse img {
+  width: 34.0899rem;
+  height: 32.0689rem;
+}
+
+.arden-root .residence-card__details {
+  position: relative;
+  margin-top: auto;
+  height: 19.4rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.arden-root .residence-card__desc {
+  font-size: 2.4rem;
+  line-height: 1.1;
+  letter-spacing: -0.048rem;
+}
+
+.arden-root .building {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8rem;
+  padding-top: 14rem;
+  background: var(--c-sand);
+  overflow: clip;
+}
+.arden-root .building__intro {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  padding: 0 4rem;
+}
+.arden-root .building__title {
+  width: 80rem;
+  font-size: 4.8rem;
+  line-height: 1.1;
+}
+
+.arden-root .feature-row {
+  position: relative;
+  height: 59.7rem;
+  background: var(--c-row-materials);
+}
+.arden-root .feature-layer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--i) * 25%);
+  right: 0;
+  z-index: var(--i);
+}
+.arden-root .feature-layer[data-feature-layer] {
+  will-change: transform;
+}
+.arden-root .feature-layer--materials {
+  background: var(--c-row-materials);
+}
+.arden-root .feature-layer--silence {
+  background: var(--c-row-silence);
+}
+.arden-root .feature-layer--amenities {
+  background: var(--c-card-amenities);
+}
+.arden-root .feature-layer--concierge {
+  background: var(--c-card-concierge);
+}
+
+.arden-root .feature-card {
+  position: relative;
+  width: calc(100% / (4 - var(--i)));
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  padding: 2.4rem 3.2rem;
+  overflow: hidden;
+}
+.arden-root .feature-layer--materials .feature-card {
+  background: var(--c-card-materials);
+}
+.arden-root .feature-layer--silence .feature-card {
+  background: var(--c-card-silence);
+}
+.arden-root .feature-layer--amenities .feature-card {
+  background: var(--c-card-amenities);
+}
+.arden-root .feature-layer--concierge .feature-card {
+  background: var(--c-card-concierge);
+}
+
+.arden-root .feature-card__img {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1744 / 2336;
+  object-fit: cover;
+  transform-origin: 50% 100%;
+  transition: transform 1.6s var(--ease-expo);
+}
+.arden-root .feature-card:hover .feature-card__img {
+  transform: scale(1.035);
+}
+.arden-root .feature-card .label,
+.arden-root .feature-card__title {
+  position: relative;
+}
+.arden-root .feature-card__title {
+  font-size: 2.8rem;
+  line-height: 1.3;
+}
+.arden-root .feature-card--dark .label {
+  color: var(--c-blush);
+}
+.arden-root .feature-card--dark .feature-card__title {
+  color: var(--c-linen);
+}
+
+.arden-root .faq {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  background: var(--c-ivory);
+}
+.arden-root .faq__aside {
+  flex: none;
+  align-self: stretch;
+  width: 48rem;
+  padding: 14rem 4rem 2.4rem;
+  border-right: 1px solid var(--c-line);
+}
+.arden-root .faq__aside-inner {
+  position: sticky;
+  top: calc(var(--header-offset) + 4rem);
+  display: flex;
+  flex-direction: column;
+  gap: 5.6rem;
+  transition: top var(--header-dur) var(--ease-expo);
+}
+.arden-root .faq__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+.arden-root .faq__title {
+  font-size: 4.8rem;
+  line-height: 1.1;
+}
+.arden-root .faq__cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2.4rem;
+  padding-top: 3.6rem;
+  border-top: 1px solid var(--c-line);
+}
+.arden-root .faq__cta-text {
+  font-size: 1.6rem;
+  line-height: 1.5;
+}
+
+.arden-root .faq__list {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-bottom: 14rem;
+}
+.arden-root .faq__category {
+  display: flex;
+  padding: 2.4rem;
+  border-bottom: 1px solid var(--c-line);
+}
+.arden-root .faq__category--first {
+  padding-top: 14rem;
+}
+
+.arden-root .faq-item {
+  border-bottom: 1px solid var(--c-line);
+}
+.arden-root .faq-item:last-child {
+  border-bottom: 0;
+}
+
+.arden-root .faq-item {
+  --acc-dur: 0.5s;
+  --indent: 2.4rem;
+}
+.arden-root .faq-item.is-open {
+  --indent: 4rem;
+}
+
+.arden-root .faq-item__q {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2.4rem;
+  padding: 2.4rem 2.4rem 2.4rem var(--indent);
+  font-size: 2rem;
+  line-height: 1.4;
+  text-align: left;
+  color: var(--c-wine);
+  transition: padding-left var(--acc-dur) var(--ease-expo);
+}
+.arden-root .faq-item__icon {
+  flex: none;
+  width: 2.4rem;
+  height: 2.4rem;
+  transition: transform var(--acc-dur) var(--ease-expo);
+}
+.arden-root .faq-item__q:hover .faq-item__icon {
+  transform: rotate(90deg);
+}
+.arden-root .faq-item.is-open .faq-item__icon {
+  transform: rotate(135deg);
+}
+
+.arden-root .faq-item__a {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--acc-dur) var(--ease-expo);
+}
+.arden-root .faq-item__a > div {
+  overflow: hidden;
+  min-height: 0;
+}
+.arden-root .faq-item__a p {
+  max-width: 64rem;
+  padding: 0 2.4rem 2.8rem var(--indent);
+  font-size: 1.6rem;
+  line-height: 1.5;
+  color: var(--c-rose);
+  opacity: 0;
+  transform: translate3d(0, -0.6rem, 0);
+  transition:
+    opacity 0.25s var(--ease-out),
+    transform var(--acc-dur) var(--ease-expo),
+    padding-left var(--acc-dur) var(--ease-expo);
+}
+.arden-root .faq-item.is-open .faq-item__a {
+  grid-template-rows: 1fr;
+}
+.arden-root .faq-item.is-open .faq-item__a p {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.4s var(--ease-out) 0.06s,
+    transform var(--acc-dur) var(--ease-expo) 0.06s,
+    padding-left var(--acc-dur) var(--ease-expo);
+}
+
+/* ==========================================================================
+   Choreography — timed reveals (IntersectionObserver adds .is-in)
+   ========================================================================== */
+
+.arden-root .line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.arden-root .line__inner {
+  display: block;
+  transition: transform 1.2s var(--ease-expo);
+  transition-delay: calc(var(--d, 0ms) + var(--line-delay, 0ms));
+}
+.arden-root.js .line__inner {
+  transform: translate3d(0, 112%, 0);
+}
+.arden-root.js [data-split].is-in .line__inner,
+.arden-root.js.is-loaded .hero__title .line__inner {
+  transform: none;
+}
+.arden-root.js [data-split]:not(.is-split) {
+  visibility: hidden;
+}
+
+.arden-root .line__scrub {
+  display: block;
+  will-change: transform;
+}
+
+.arden-root [data-reveal] {
+  transition:
+    opacity 0.8s var(--ease-out),
+    transform 1s var(--ease-expo);
+  transition-delay: var(--d, 0ms);
+}
+.arden-root.js [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 1rem, 0);
+}
+.arden-root.js [data-reveal="fade"] {
+  transform: none;
+}
+.arden-root.js [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.arden-root .mask {
+  display: inline-block;
+  vertical-align: top;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.arden-root .mask > span {
+  display: inline-block;
+}
+
+.arden-root .residence-card::before {
+  transition: transform 1.4s var(--ease-expo) var(--c, 0ms);
+}
+.arden-root .residence-card .label {
+  transition: opacity 0.6s var(--ease-out) calc(var(--c, 0ms) + 160ms);
+}
+.arden-root .residence-card [data-plan] {
+  transition: clip-path 1.5s var(--ease-expo) calc(var(--c, 0ms) + 160ms);
+}
+.arden-root .residence-card__area .mask > span {
+  transition: transform 1.1s var(--ease-expo) calc(var(--c, 0ms) + 240ms);
+}
+.arden-root.js .residence-card::before {
+  transform: scaleY(0);
+}
+.arden-root.js .residence-card .label {
+  opacity: 0;
+}
+.arden-root.js .residence-card [data-plan] {
+  clip-path: inset(0 0 100% 0);
+}
+.arden-root.js .residence-card__area .mask > span {
+  transform: translate3d(0, 110%, 0);
+}
+.arden-root.js .residence-card.is-in::before {
+  transform: none;
+}
+.arden-root.js .residence-card.is-in .label {
+  opacity: 1;
+}
+.arden-root.js .residence-card.is-in [data-plan] {
+  clip-path: inset(-2rem -2rem -2rem -2rem);
+}
+.arden-root.js .residence-card.is-in .residence-card__area .mask > span {
+  transform: none;
+}
+
+.arden-root .residence-card__desc {
+  transition:
+    opacity 0.8s var(--ease-out) var(--c, 0ms),
+    transform 1s var(--ease-expo) var(--c, 0ms);
+}
+.arden-root .residence-card__details .link-arrow {
+  transition: opacity 0.6s var(--ease-out) var(--c, 0ms);
+}
+.arden-root.js .residence-card__desc {
+  opacity: 0;
+  transform: translate3d(0, 0.8rem, 0);
+}
+.arden-root.js .residence-card__details .link-arrow {
+  opacity: 0;
+}
+.arden-root.js .residence-card__details.is-in .residence-card__desc,
+.arden-root.js .residence-card__details.is-in .link-arrow {
+  opacity: 1;
+  transform: none;
+}
+
+/* ==========================================================================
+   Reduced motion
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .arden-root {
+    --hero-pin: 0px;
+    --header-dur: 0.01ms;
+  }
+  .arden-root *,
+  .arden-root *::before,
+  .arden-root *::after {
+    transition-delay: 0ms !important;
+  }
+
+  .arden-root.js .line__inner,
+  .arden-root.js [data-reveal],
+  .arden-root.js .hero__cta,
+  .arden-root.js .residence-card__desc,
+  .arden-root.js .residence-card__area .mask > span {
+    transform: none !important;
+  }
+  .arden-root.js .residence-card [data-plan] {
+    clip-path: none !important;
+  }
+  .arden-root.js .residence-card::before {
+    transform: none !important;
+  }
+
+  .arden-root.js .hero__title {
+    opacity: 0;
+    transition: opacity 0.4s var(--ease-out);
+  }
+  .arden-root.js.is-loaded .hero__title {
+    opacity: 1;
+  }
+  .arden-root.js [data-split] {
+    opacity: 0;
+    transition: opacity 0.4s var(--ease-out);
+  }
+  .arden-root.js [data-split].is-in {
+    opacity: 1;
+  }
+  .arden-root.js .residence-card [data-plan],
+  .arden-root.js .residence-card__area {
+    opacity: 0;
+    transition: opacity 0.4s var(--ease-out);
+  }
+  .arden-root.js .residence-card.is-in [data-plan],
+  .arden-root.js .residence-card.is-in .residence-card__area {
+    opacity: 1;
+  }
+
+  .arden-root .faq-item__q,
+  .arden-root .faq-item__a p,
+  .arden-root .faq__aside-inner,
+  .arden-root .site-header--content {
+    transition-duration: 0.01ms !important;
+  }
+  .arden-root .residence-card:hover .residence-card__plan img,
+  .arden-root .feature-card:hover .feature-card__img {
+    transform: none;
+  }
+  .arden-root .hero__media,
+  .arden-root .hero__content,
+  .arden-root .stats-panel,
+  .arden-root .feature-layer,
+  .arden-root .line__scrub {
+    will-change: auto;
+  }
+}
