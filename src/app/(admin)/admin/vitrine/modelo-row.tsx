@@ -31,7 +31,10 @@ export function ModeloRow({ modelo }: { modelo: Modelo }) {
 
   async function copiarLink() {
     try {
-      await navigator.clipboard.writeText(`https://portalwecare.com.br/demo/${modelo.slug}`);
+      const link = modelo.demo_url.startsWith("https://sites.agenciawecare.com.br/")
+        ? modelo.demo_url
+        : `https://portalwecare.com.br/demo/${modelo.slug}`;
+      await navigator.clipboard.writeText(link);
       setCopiado(true);
       setTimeout(() => setCopiado(false), 2000);
     } catch {
