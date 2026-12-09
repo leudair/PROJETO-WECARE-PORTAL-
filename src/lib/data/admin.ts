@@ -725,6 +725,13 @@ export async function updateTemplate(stage: number, body: string) {
 // com lancamento confirmado usam a soma do financial_entries (mais fiel,
 // calculada na hora); meses antigos, sem lancamento nenhum, continuam vindo
 // do historico importado — senao o grafico perderia tudo antes de 2026.
+//
+// Agosto/2026 foi o mes de transicao: so 5 lancamentos semanais entraram
+// nesse sistema antes de virar habito, entao a soma fica bem menor que o
+// mes inteiro. O valor certo desse mes e o importado (conferido com o
+// relatorio oficial), por isso ele fica de fora da substituicao abaixo.
+const MESES_SO_HISTORICO = new Set(["2026-08"]);
+
 export async function listFaturamentoMensalEmpresa() {
   await requireAdmin();
   const supabase = await createClient();
@@ -739,6 +746,7 @@ export async function listFaturamentoMensalEmpresa() {
   const faturamentoPorMes = new Map<string, number>();
   for (const e of entries) {
     const mesChave = e.week_start_date.slice(0, 7);
+    if (MESES_SO_HISTORICO.has(mesChave)) continue;
     faturamentoPorMes.set(mesChave, (faturamentoPorMes.get(mesChave) ?? 0) + e.faturamento);
   }
 
