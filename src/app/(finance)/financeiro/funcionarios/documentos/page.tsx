@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
-import { ROTULO_TIPO_DOCUMENTO, listTodosDocumentos, type DocumentoTipo } from "@/lib/data/funcionarios";
+import { ROTULO_TIPO_DOCUMENTO, listFuncionariosHistorico, listTodosDocumentos, type DocumentoTipo } from "@/lib/data/funcionarios";
 import { DocumentoRow } from "../[id]/documento-row";
+import { EnviarDocumentoButton } from "./enviar-documento-button";
 
 function formatData(data: string | null) {
   if (!data) return "—";
@@ -20,7 +21,7 @@ export default async function DocumentosCompletoPage({
 }) {
   const { tipo: tipoParam, busca } = await searchParams;
   const tipo = TIPOS_FILTRO.find((t) => t === tipoParam);
-  const linhas = await listTodosDocumentos({ tipo, busca });
+  const [linhas, funcionarios] = await Promise.all([listTodosDocumentos({ tipo, busca }), listFuncionariosHistorico()]);
 
   const query = (overrides: Record<string, string | undefined>) => {
     const params = new URLSearchParams();
@@ -39,6 +40,7 @@ export default async function DocumentosCompletoPage({
       <PageHeader
         title="Documentos completos"
         description="Todos os documentos e atestados de todos os funcionários, num lugar só."
+        action={<EnviarDocumentoButton funcionarios={funcionarios.map((f) => ({ id: f.id, nome: f.nome }))} />}
       />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
