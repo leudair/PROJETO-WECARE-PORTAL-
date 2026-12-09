@@ -86,6 +86,43 @@ export async function enviarDocumentoAction(funcionarioId: string, _state: FormS
   return { success: "Documento enviado." };
 }
 
+// Mesmo envio de documento do UploadDocumentoForm, so que a funcionaria vem
+// de um select dentro do proprio formulario (em vez de ja vir presa por
+// parametro) — usado na tela "Documentos completos", pra enviar sem precisar
+// abrir a ficha da funcionaria primeiro.
+export async function enviarDocumentoRapidoAction(_state: FormState, formData: FormData): Promise<FormState> {
+  const funcionarioId = formData.get("funcionarioId");
+  const tipo = formData.get("tipo");
+  const file = formData.get("file");
+
+  if (typeof funcionarioId !== "string" || !funcionarioId) {
+    return { error: "Selecione a funcionária." };
+  }
+  if (typeof tipo !== "string" || !TIPOS_VALIDOS.includes(tipo as DocumentoTipo)) {
+    return { error: "Tipo de documento inválido." };
+  }
+  if (!(file instanceof File) || file.size === 0) {
+    return { error: "Selecione um arquivo." };
+  }
+
+  try {
+    await enviarDocumento({
+      funcionarioId,
+      tipo: tipo as DocumentoTipo,
+      dataInicio: (formData.get("dataInicio") as string) || undefined,
+      dataFim: (formData.get("dataFim") as string) || undefined,
+      observacao: (formData.get("observacao") as string) || undefined,
+      file,
+    });
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Não foi possível enviar o arquivo." };
+  }
+
+  revalidatePath(`/financeiro/funcionarios/${funcionarioId}`);
+  revalidatePath("/financeiro/funcionarios/documentos");
+  return { success: "Documento enviado." };
+}
+
 export async function excluirDocumentoAction(funcionarioId: string, documentoId: string) {
   await excluirDocumento(documentoId);
   revalidatePath(`/financeiro/funcionarios/${funcionarioId}`);
