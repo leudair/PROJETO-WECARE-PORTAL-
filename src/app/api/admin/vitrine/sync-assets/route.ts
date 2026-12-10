@@ -4,6 +4,25 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 const BUCKET = "vitrine";
 
+// Buscar e guardar os arquivos pode demorar — da margem pro plano da Vercel
+// sem estourar o padrao (10s).
+export const maxDuration = 60;
+
+function frameFiles(variant: "desktop" | "mobile") {
+  return Array.from({ length: 192 }, (_, i) => `hero-sequence/${variant}/frame-${String(i).padStart(5, "0")}.webp`);
+}
+
+const ELEVATION_IMAGE_NAMES = ["hero-outpaint", "infrastructure-street", "human-friendly-aerial", "interior-living-room", "house-render"];
+function elevationImageFiles() {
+  const files: string[] = [];
+  for (const name of ELEVATION_IMAGE_NAMES) {
+    for (const width of [1440, 2560]) {
+      for (const ext of ["avif", "webp"]) files.push(`img/${name}-${width}.${ext}`);
+    }
+  }
+  return files;
+}
+
 // Lista fixa de arquivos por template, baixados UMA VEZ do servidor do
 // UberDesigner (que so a Vercel consegue acessar, nao o sandbox do agente) e
 // guardados no nosso Storage. Depois disso o site nunca mais fala com o
@@ -24,6 +43,21 @@ const TEMPLATES: Record<string, { base: string; files: string[] }> = {
       "icon-expand.svg",
     ],
   },
+  "elevation-240": {
+    base: "https://assets.uberdesigner.ai/elevation-240",
+    files: [
+      "hero-sequence/poster.webp",
+      ...frameFiles("desktop"),
+      ...frameFiles("mobile"),
+      ...elevationImageFiles(),
+      "svg/logo-mark.svg",
+      "svg/logo-mark-white.svg",
+      "svg/logo-mark-dark.svg",
+      "svg/hero-cta-divider.svg",
+      "fonts/Geist-Variable.woff2",
+      "fonts/OFL-Geist.txt",
+    ],
+  },
 };
 
 const CONTENT_TYPES: Record<string, string> = {
@@ -31,22 +65,45 @@ const CONTENT_TYPES: Record<string, string> = {
   jpeg: "image/jpeg",
   png: "image/png",
   svg: "image/svg+xml",
+  webp: "image/webp",
+  avif: "image/avif",
   woff2: "font/woff2",
+  txt: "text/plain",
 };
+
+// Templates grandes (dezenas ou centenas de arquivos, como o filme de 192
+// quadros do elevation-240) sao baixados em lotes de ate BATCH_SIZE arquivos
+// por visita (?batch=1, ?batch=2...), com CONCURRENCY arquivos em paralelo
+// dentro de cada lote — evita estourar o tempo da funcao numa visita so.
+// Templates pequenos (ex: arden) cabem inteiros numa chamada sem precisar de lote.
+const BATCH_SIZE = 40;
+const CONCURRENCY = 8;
 
 export async function GET(request: Request) {
   await requireAdmin();
 
-  const template = new URL(request.url).searchParams.get("template");
+  const url = new URL(request.url);
+  const template = url.searchParams.get("template");
   if (!template || !(template in TEMPLATES)) {
     return NextResponse.json({ error: "Template desconhecido. Use ?template=arden (por exemplo)." }, { status: 400 });
   }
 
   const { base, files } = TEMPLATES[template];
+  const totalBatches = Math.ceil(files.length / BATCH_SIZE);
+  const batchParam = url.searchParams.get("batch");
+  const batch = batchParam ? Number(batchParam) : null;
+  if (batch !== null && (!Number.isInteger(batch) || batch < 1 || batch > totalBatches)) {
+    return NextResponse.json(
+      { error: `Lote inválido. Use ?batch=1 até ?batch=${totalBatches}, ou omita pra tentar todos os ${files.length} arquivos de uma vez.` },
+      { status: 400 },
+    );
+  }
+
+  const slice = batch ? files.slice((batch - 1) * BATCH_SIZE, batch * BATCH_SIZE) : files;
   const admin = createAdminClient();
   const resultados: { file: string; ok: boolean; erro?: string }[] = [];
 
-  for (const file of files) {
+  async function processFile(file: string) {
     try {
       const resposta = await fetch(`${base}/${file}`);
       if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
@@ -64,6 +121,18 @@ export async function GET(request: Request) {
     }
   }
 
+  for (let i = 0; i < slice.length; i += CONCURRENCY) {
+    await Promise.all(slice.slice(i, i + CONCURRENCY).map(processFile));
+  }
+
   const falhas = resultados.filter((r) => !r.ok);
-  return NextResponse.json({ template, total: files.length, falhas: falhas.length, resultados });
+  return NextResponse.json({
+    template,
+    batch,
+    totalBatches,
+    totalArquivosDoTemplate: files.length,
+    totalNesseLote: slice.length,
+    falhas: falhas.length,
+    resultados,
+  });
 }

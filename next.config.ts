@@ -12,8 +12,8 @@ const cspHeader = `
   script-src 'self' 'unsafe-inline';
   style-src 'self' 'unsafe-inline';
   img-src 'self' data: https://emokgiirltpbucyrzjxy.supabase.co;
-  font-src 'self';
-  connect-src 'self';
+  font-src 'self' https://emokgiirltpbucyrzjxy.supabase.co;
+  connect-src 'self' https://emokgiirltpbucyrzjxy.supabase.co;
   object-src 'none';
   base-uri 'self';
   form-action 'self';
@@ -51,23 +51,6 @@ const framableSecurityHeaders = [
   },
 ];
 
-// /demo/[slug] (Vitrine de Sites) embute a demonstracao publica do
-// uberdesigner.ai num iframe, pro cliente ver com o link da WeCare em vez de
-// um link cru deles — sem "frame-src" (que nao existe na CSP padrao, cai pro
-// default-src 'self') o navegador bloquearia esse iframe mesmo sem nenhum
-// header do lado do uberdesigner.ai.
-const demoCspHeader = cspHeader.replace("object-src 'none';", "object-src 'none'; frame-src https://uberdesigner.ai;");
-const demoSecurityHeaders = [
-  { key: "Content-Security-Policy", value: demoCspHeader },
-  { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "X-Frame-Options", value: "DENY" },
-  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  {
-    key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
-  },
-];
-
 const nextConfig: NextConfig = {
   async headers() {
     return [
@@ -76,11 +59,7 @@ const nextConfig: NextConfig = {
         headers: framableSecurityHeaders,
       },
       {
-        source: "/demo/:slug*",
-        headers: demoSecurityHeaders,
-      },
-      {
-        source: "/((?!calculadora\\.html$|demo/).*)",
+        source: "/((?!calculadora\\.html$).*)",
         headers: securityHeaders,
       },
     ];
