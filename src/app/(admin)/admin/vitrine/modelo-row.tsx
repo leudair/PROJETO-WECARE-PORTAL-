@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Modal } from "@/components/modal";
+import { isVitrineSitesUrl } from "@/lib/vitrine-sites-hosts";
 import { alternarCampoAction, atualizarModeloAction, enviarCapaAction, excluirModeloAction } from "./actions";
 import { ModeloForm } from "./modelo-form";
 
@@ -31,9 +32,7 @@ export function ModeloRow({ modelo }: { modelo: Modelo }) {
 
   async function copiarLink() {
     try {
-      const link = modelo.demo_url.startsWith("https://sites.agenciawecare.com.br/")
-        ? modelo.demo_url
-        : `https://portalwecare.com.br/demo/${modelo.slug}`;
+      const link = isVitrineSitesUrl(modelo.demo_url) ? modelo.demo_url : `https://portalwecare.com.br/demo/${modelo.slug}`;
       await navigator.clipboard.writeText(link);
       setCopiado(true);
       setTimeout(() => setCopiado(false), 2000);

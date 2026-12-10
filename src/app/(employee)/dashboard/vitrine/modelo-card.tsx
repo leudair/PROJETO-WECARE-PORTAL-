@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { isVitrineSitesUrl } from "@/lib/vitrine-sites-hosts";
 
 type Modelo = {
   id: string;
@@ -20,7 +21,7 @@ type Modelo = {
 // link direto; o resto continua no fallback /demo/<slug> (iframe) — ver
 // src/app/demo/[slug]/page.tsx e src/app/vitrine-sites/registry.tsx.
 function linkParaCliente(slug: string, demoUrl: string) {
-  if (demoUrl.startsWith("https://sites.agenciawecare.com.br/")) return demoUrl;
+  if (isVitrineSitesUrl(demoUrl)) return demoUrl;
   return `https://portalwecare.com.br/demo/${slug}`;
 }
 

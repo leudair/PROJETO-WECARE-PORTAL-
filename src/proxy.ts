@@ -2,14 +2,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
 import { supabaseCookieOptions } from "@/lib/supabase/cookie-options";
+import { isVitrineSitesHost } from "@/lib/vitrine-sites-hosts";
 
 const PUBLIC_PATHS = ["/login", "/esqueci-senha", "/confirmar-redefinicao"];
-
-// Sites da Vitrine montados de verdade (sem iframe do UberDesigner), servidos
-// nesse subdominio da propria agencia. Mesmo projeto Next.js, so troca a
-// pasta internamente pra nao colidir com as rotas do portal (admin/financeiro
-// etc), que continuam normais em portalwecare.com.br.
-const VITRINE_SITES_HOST = "sites.agenciawecare.com.br";
 
 // Paginas publicas por prefixo, abertas mesmo sem sessao, mas que NAO
 // redirecionam quem ja esta logado (diferente de PUBLIC_PATHS acima) — ex:
@@ -30,7 +25,7 @@ const PUBLIC_PREFIXES = ["/demo/", "/vitrine-sites/"];
 // dos dados — ver src/lib/data/auth.ts.
 export async function proxy(request: NextRequest) {
   const host = request.headers.get("host") ?? "";
-  if (host === VITRINE_SITES_HOST || host.startsWith(`${VITRINE_SITES_HOST}:`)) {
+  if (isVitrineSitesHost(host)) {
     const url = request.nextUrl.clone();
     url.pathname = `/vitrine-sites${url.pathname}`;
     return NextResponse.rewrite(url);
