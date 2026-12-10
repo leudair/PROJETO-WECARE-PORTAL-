@@ -1,0 +1,844 @@
+/*
+ * Adaptado do CSS original do template elevation-240 (UberDesigner). Como o
+ * app inteiro do portal roda num unico <html>/<body>, todo seletor que no
+ * template original mirava html/body ou usava seletor universal (* ) foi
+ * reescrito pra depender de ".elevation-root" (a div que envolve esse site),
+ * igual ja foi feito pro site "arden" — nenhuma regra daqui pode vazar pro
+ * resto do portal. As variaveis de design (--u, --v, cores, pesos de fonte)
+ * ficam declaradas dentro de .elevation-root; a unica excecao e' a regra de
+ * html:has(...), que precisa mirar o <html> de verdade (scrollbar-gutter so
+ * funciona no elemento que rola a pagina).
+ */
+
+@font-face {
+  font-family: "Geist Site";
+  src: url("https://emokgiirltpbucyrzjxy.supabase.co/storage/v1/object/public/vitrine/sites/elevation-240/fonts/Geist-Variable.woff2")
+    format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+.elevation-root {
+  --u: calc(100vw / 1440);
+  --v: calc(100vh / 900);
+  --nav-height: calc(61 * var(--u));
+
+  --c-ink: #5d576b;
+  --c-muted: #949494;
+  --c-muted-light: #a1a1a1;
+  --c-dark: #373737;
+  --c-paper: #f1f2f1;
+  --c-card: #f2f1f1;
+  --c-accent: #fb6648;
+  --c-white: #ffffff;
+
+  --font: "Geist Site", "Helvetica Neue", Arial, sans-serif;
+  --fw-light: 345;
+  --fw-regular: 450;
+  --fw-medium: 530;
+  --track-regular: -0.025em;
+  --track-light: -0.013em;
+  --track-medium: -0.037em;
+  --track-title: -0.038em;
+  --track-display: -0.03em;
+  --track-large: -0.02em;
+  --track-caps: -0.005em;
+  --track: var(--track-regular);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  position: relative;
+  margin: 0;
+  background: var(--c-paper);
+  color: var(--c-ink);
+  font-family: var(--font);
+  font-weight: var(--fw-regular);
+  overflow-x: hidden;
+}
+
+@media (max-width: 767px) {
+  .elevation-root {
+    --nav-height: 94px;
+  }
+}
+
+/* scrollbar-gutter so funciona no elemento que de fato rola — precisa ser o <html> real */
+html:has(.elevation-root) {
+  scrollbar-gutter: stable;
+  background: #f1f2f1;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.elevation-root,
+.elevation-root *,
+.elevation-root *::before,
+.elevation-root *::after {
+  box-sizing: border-box;
+  letter-spacing: var(--track);
+}
+
+.elevation-root h1,
+.elevation-root h2,
+.elevation-root h3,
+.elevation-root p {
+  margin: 0;
+  font-weight: inherit;
+}
+
+.elevation-root button {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+.elevation-root picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.elevation-root picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.elevation-root ::selection {
+  background: var(--c-accent);
+  color: var(--c-white);
+}
+
+.elevation-root :focus-visible {
+  outline: 1px solid var(--c-accent);
+  outline-offset: 4px;
+}
+
+.elevation-root .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ============================= Navbar ================================= */
+
+.elevation-root .navbar {
+  --nav-scale: calc(var(--u) / 1px);
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  left: 0;
+  width: calc(1440 * var(--u));
+  height: var(--nav-height);
+  padding: calc(20 * var(--u));
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  font-size: calc(16.958 * var(--u));
+  font-weight: var(--fw-medium);
+  --track: var(--track-medium);
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+.elevation-root .navbar a {
+  color: inherit;
+  text-decoration: none;
+  pointer-events: auto;
+}
+.elevation-root .navbar__logo {
+  position: relative;
+  width: calc(140 * var(--u));
+  height: calc(21 * var(--u));
+  flex: none;
+  transition: color 0.15s ease;
+}
+.elevation-root .navbar__mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 20.684px;
+  height: 20.684px;
+  transform: scale(var(--nav-scale));
+  transform-origin: top left;
+}
+.elevation-root .navbar__mark img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: rotate(90deg);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.elevation-root .navbar__wordmark {
+  position: absolute;
+  top: calc(1 * var(--u));
+  left: calc(38 * var(--u));
+  white-space: nowrap;
+}
+.elevation-root .navbar__links {
+  display: flex;
+  align-items: center;
+  gap: calc(32 * var(--u));
+  width: calc(338 * var(--u));
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+.elevation-root .navbar [data-tone="hero"] {
+  color: var(--c-accent);
+}
+.elevation-root .navbar [data-tone="media"] {
+  color: var(--c-white);
+}
+.elevation-root .navbar__logo[data-tone="dark"] {
+  color: var(--c-white);
+}
+.elevation-root .navbar__logo[data-tone="light"] {
+  color: var(--c-dark);
+}
+.elevation-root .navbar__links[data-tone="dark"],
+.elevation-root .navbar__links[data-tone="light"] {
+  color: var(--c-muted);
+}
+.elevation-root [data-tone="hero"] .navbar__mark-hero,
+.elevation-root [data-tone="media"] .navbar__mark-dark,
+.elevation-root [data-tone="dark"] .navbar__mark-dark,
+.elevation-root [data-tone="light"] .navbar__mark-light {
+  opacity: 1;
+}
+.elevation-root .navbar__links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+@media (max-width: 767px) {
+  .elevation-root .navbar {
+    --nav-scale: 1;
+    padding: 16px;
+    flex-wrap: wrap;
+    align-content: space-between;
+    font-size: 17px;
+  }
+  .elevation-root .navbar__logo {
+    width: 140px;
+    height: 21px;
+  }
+  .elevation-root .navbar__wordmark {
+    left: 38px;
+    top: 1px;
+  }
+  .elevation-root .navbar__links {
+    width: 100%;
+    gap: 28px;
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .elevation-root .navbar__logo,
+  .elevation-root .navbar__links,
+  .elevation-root .navbar__mark img {
+    transition: none;
+  }
+}
+
+/* ============================== Hero =================================== */
+
+.elevation-root .hero {
+  position: relative;
+  height: 100svh;
+  background: var(--c-paper);
+}
+
+.elevation-root .hero--sequence {
+  height: 400svh;
+}
+
+.elevation-root .hero__sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--c-paper);
+}
+
+.elevation-root .hero__media {
+  position: absolute;
+  left: 0;
+  top: calc(-36 * var(--u));
+  width: max(calc(1445 * var(--u)), calc((100svh + 36 * var(--u)) * 2336 / 1744));
+  aspect-ratio: 2336 / 1744;
+}
+
+.elevation-root .hero__media {
+  opacity: 0;
+  transition: opacity 1.1s var(--ease-out);
+}
+
+.elevation-root .hero.is-in .hero__media {
+  opacity: 1;
+}
+
+.elevation-root .hero__poster,
+.elevation-root .hero__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.elevation-root .hero__poster {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+}
+.elevation-root .hero__canvas {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.elevation-root .is-sequence-ready .hero__canvas {
+  opacity: 1;
+}
+.elevation-root .is-sequence-ready .hero__poster {
+  opacity: 0;
+}
+.elevation-root .hero--static .hero__canvas {
+  display: none;
+}
+
+.elevation-root .hero__title {
+  position: absolute;
+  left: calc(13 * var(--u));
+  top: calc(106 * var(--u));
+  font-weight: var(--fw-regular);
+  font-size: calc(80 * var(--u));
+  --track: var(--track-title);
+  line-height: 1;
+  color: var(--c-ink);
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.elevation-root .hero__title-mask {
+  display: block;
+  overflow: hidden;
+  /* keep the glyph overshoot inside the mask */
+  padding-bottom: 0.04em;
+  margin-bottom: -0.04em;
+}
+
+.elevation-root .hero__char {
+  display: inline-block;
+  transform: translate3d(0, 108%, 0);
+  transition: transform 1.1s var(--ease-out);
+}
+
+.elevation-root .hero--static.is-in .hero__char,
+.elevation-root .hero.is-in[data-content-visible="true"] .hero__char {
+  transform: none;
+}
+
+.elevation-root .hero__title,
+.elevation-root .hero__description,
+.elevation-root .hero__cta {
+  opacity: 0;
+  visibility: hidden;
+}
+.elevation-root .hero__title {
+  transition: opacity 0.3s ease;
+}
+.elevation-root .hero__description,
+.elevation-root .hero__cta {
+  transform: translate3d(0, calc(16 * var(--u)), 0);
+  transition:
+    opacity 0.7s ease,
+    transform 0.9s var(--ease-out);
+}
+.elevation-root .hero--static.is-in :is(.hero__title, .hero__description, .hero__cta),
+.elevation-root .hero.is-in[data-content-visible="true"] :is(.hero__title, .hero__description, .hero__cta) {
+  opacity: 1;
+  visibility: visible;
+}
+.elevation-root .hero--static.is-in :is(.hero__description, .hero__cta),
+.elevation-root .hero.is-in[data-content-visible="true"] :is(.hero__description, .hero__cta) {
+  transform: none;
+  transition-delay: 0.25s;
+}
+
+.elevation-root .hero__description {
+  position: absolute;
+  top: calc(100% - 214 * var(--u));
+  right: calc(20 * var(--u));
+  width: calc(338 * var(--u));
+  color: var(--c-white);
+  font-size: calc(16 * var(--u));
+  line-height: 1.2;
+}
+
+.elevation-root .hero__cta {
+  position: absolute;
+  bottom: calc(20 * var(--u));
+  left: calc(20 * var(--u));
+  width: calc(220 * var(--u));
+  padding: calc(12 * var(--u)) calc(16 * var(--u));
+  border: 0;
+  background: var(--c-accent);
+  color: var(--c-white);
+  text-align: left;
+  font-size: calc(16 * var(--u));
+  line-height: 1.2;
+  cursor: pointer;
+}
+.elevation-root .hero__cta-divider {
+  position: absolute;
+  top: calc(-0.5 * var(--u));
+  left: calc(-0.5 * var(--u));
+  transform: scale(calc(var(--u) / 1px));
+  transform-origin: top left;
+  pointer-events: none;
+}
+.elevation-root .hero__cta-divider img {
+  display: block;
+}
+
+@media (max-width: 767px) {
+  .elevation-root .hero__title {
+    top: calc(var(--nav-height) + 20px);
+    left: 16px;
+    font-size: clamp(32px, 8.6vw, 64px);
+  }
+  .elevation-root .hero__description {
+    top: auto;
+    bottom: 94px;
+    left: 16px;
+    right: 16px;
+    width: min(338px, calc(100% - 32px));
+    font-size: 14px;
+    text-shadow: 0 1px 5px #0008;
+  }
+  .elevation-root .hero__cta {
+    bottom: 20px;
+    left: 16px;
+    width: 220px;
+    padding: 12px 16px;
+    font-size: 16px;
+  }
+  .elevation-root .hero__cta-divider {
+    top: -0.5px;
+    left: -0.5px;
+    transform: none;
+  }
+  .elevation-root .hero--static .hero__media {
+    left: min(0px, calc(50vw - (100svh + 36 * var(--u)) * 2336 / 1744 * 0.17));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .elevation-root .hero {
+    height: 100svh;
+  }
+  .elevation-root .hero__media,
+  .elevation-root .hero__title,
+  .elevation-root .hero__description,
+  .elevation-root .hero__cta,
+  .elevation-root .hero__char {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+
+/* ============================== Story ================================== */
+
+.elevation-root .story {
+  position: relative;
+  background: var(--c-dark);
+}
+
+.elevation-root .story__sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--c-dark);
+}
+
+.elevation-root .eyebrow {
+  --track: var(--track-caps);
+  font-weight: var(--fw-regular);
+  font-size: calc(12 * var(--u));
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* Photo report — Figma 132:4011 */
+.elevation-root .report {
+  position: absolute;
+  inset: 0;
+}
+
+.elevation-root .report__eyebrow {
+  position: absolute;
+  left: calc(20 * var(--u));
+  top: max(calc(76 * var(--v)), calc(var(--nav-height) + 15 * var(--u)));
+  color: var(--c-muted-light);
+}
+
+.elevation-root .report__rule {
+  position: absolute;
+  left: calc(20 * var(--u));
+  top: max(calc(95 * var(--v) - 0.5px), calc(var(--nav-height) + 34 * var(--u) - 0.5px));
+  display: block;
+  width: calc(1400 * var(--u));
+  height: 1px;
+  background: var(--c-muted);
+  transform-origin: 0 50%;
+}
+
+.elevation-root .report__heading {
+  position: absolute;
+  left: calc(20 * var(--u));
+  top: calc(166 * var(--v));
+  width: calc(817 * var(--u));
+  font-weight: var(--fw-light);
+  font-size: calc(56 * var(--u));
+  --track: var(--track-light);
+  line-height: 1.2;
+  color: var(--c-muted);
+}
+
+.elevation-root .report__line {
+  display: block;
+  white-space: nowrap;
+}
+
+.elevation-root .report__word {
+  display: inline-block;
+}
+
+.elevation-root .phases {
+  position: absolute;
+  left: calc(20 * var(--u));
+  top: calc(660 * var(--v));
+  width: calc(1400 * var(--u));
+  font-size: calc(16 * var(--u));
+  line-height: 1.2;
+}
+
+.elevation-root .phases__row {
+  display: grid;
+  grid-template-columns: calc(220 * var(--u)) calc(236 * var(--u)) calc(708 * var(--u)) calc(236 * var(--u));
+}
+
+.elevation-root .phases__row--head {
+  height: calc(28 * var(--u));
+  color: var(--c-muted);
+}
+
+.elevation-root .phases__cell {
+  position: relative;
+  padding: calc(12 * var(--u)) calc(16 * var(--u));
+  border-top: 1px solid var(--c-muted);
+  color: var(--c-white);
+  white-space: nowrap;
+}
+
+/* the short vertical tick of every cell (27 px in the layout) */
+.elevation-root .phases__cell::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: calc(27 * var(--u));
+  background: var(--c-muted);
+}
+
+/* Image scenes */
+.elevation-root .scene {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  will-change: clip-path;
+}
+
+.elevation-root .scene__img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.elevation-root .scene__shade,
+.elevation-root .scene__dim {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  pointer-events: none;
+}
+
+.elevation-root .scene__shade {
+  opacity: 0;
+}
+
+.elevation-root .scene__dim {
+  opacity: 0.2;
+}
+
+.elevation-root .interior__title {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-weight: var(--fw-light);
+  font-size: calc(72 * var(--u));
+  --track: var(--track-light);
+  line-height: 1.2;
+  color: var(--c-white);
+  white-space: nowrap;
+  will-change: transform;
+}
+
+/* House card -> The House */
+.elevation-root .card {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  background: var(--c-card);
+  will-change: clip-path;
+}
+
+.elevation-root .card__render {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.elevation-root .card__label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--c-muted);
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.elevation-root .card__rule {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(1400 * var(--u));
+  height: 1px;
+  background: var(--c-muted);
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.elevation-root .card__stat {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+
+.elevation-root .stat__label,
+.elevation-root .spec__label {
+  font-size: calc(16 * var(--u));
+  font-weight: var(--fw-regular);
+  line-height: 1.2;
+  color: var(--c-muted);
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.elevation-root .stat__value {
+  --track: var(--track-display);
+  font-size: calc(72 * var(--u));
+  line-height: 1.2;
+  color: var(--c-ink);
+  white-space: nowrap;
+}
+
+.elevation-root .house {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.elevation-root .house [data-reveal] {
+  opacity: 0;
+}
+
+/* Accordion */
+.elevation-root .house__accordion {
+  position: absolute;
+  left: calc(20 * var(--u));
+  top: calc(191 * var(--v));
+  width: calc(456 * var(--u));
+}
+
+.elevation-root .acc__heading {
+  position: relative;
+}
+
+.elevation-root .acc__head {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(15 * var(--u)) 0;
+  border: 0;
+  background: none;
+  font-size: calc(20 * var(--u));
+  --track: var(--track-large);
+  line-height: 1.2;
+  color: var(--c-muted);
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.45s var(--ease-out);
+}
+
+.elevation-root .acc__head:hover {
+  color: var(--c-ink);
+}
+
+.elevation-root .acc__rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--c-muted);
+  transform-origin: 0 50%;
+}
+
+.elevation-root .acc__icon {
+  white-space: nowrap;
+}
+
+.elevation-root .acc__arrow {
+  display: inline-block;
+  transition: transform 0.7s var(--ease-in-out);
+}
+
+.elevation-root .acc__item.is-open .acc__arrow {
+  transform: rotate(180deg);
+}
+
+.elevation-root .acc__body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.75s var(--ease-in-out);
+}
+
+.elevation-root .acc__item.is-open .acc__body {
+  grid-template-rows: 1fr;
+}
+
+.elevation-root .acc__inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.elevation-root .acc__text {
+  padding: calc(36 * var(--u)) 0 calc(28 * var(--u));
+  font-size: calc(20 * var(--u));
+  --track: var(--track-large);
+  line-height: 1.2;
+  color: var(--c-muted);
+  opacity: 0;
+  transform: translate3d(0, calc(10 * var(--u)), 0);
+  transition:
+    opacity 0.4s var(--ease-out),
+    transform 0.7s var(--ease-out);
+}
+
+.elevation-root .acc__item.is-open .acc__text {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.18s;
+}
+
+/* Foundation / Systems */
+.elevation-root .house__spec {
+  position: absolute;
+  top: calc(577 * var(--v));
+  width: calc(220 * var(--u));
+  font-size: calc(16 * var(--u));
+  line-height: 1.2;
+  color: var(--c-muted);
+}
+
+.elevation-root .house__spec--foundation {
+  left: calc(20 * var(--u));
+}
+
+.elevation-root .house__spec--systems {
+  left: calc(256 * var(--u));
+}
+
+.elevation-root .spec__label {
+  text-transform: capitalize;
+}
+
+.elevation-root .story__anchor {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.elevation-root .story__anchor:focus-visible {
+  outline: none;
+}
+
+.elevation-root .spec__rule {
+  display: block;
+  height: 1px;
+  margin-top: calc(8.8 * var(--u));
+  background: var(--c-muted);
+  transform-origin: 0 50%;
+}
+
+.elevation-root .spec__text {
+  margin-top: calc(14 * var(--u));
+}
+
+/* Building statistics row */
+.elevation-root .house__stats {
+  position: absolute;
+  left: calc(20 * var(--u));
+  top: calc(758 * var(--v));
+  width: calc(1400 * var(--u));
+  display: flex;
+  gap: calc(16 * var(--u));
+}
+
+.elevation-root .house__stats-slot {
+  flex: 1 1 0;
+  height: calc(105.6 * var(--u));
+  border-left: 1px solid var(--c-muted);
+}
+
+.elevation-root .house__stats-group {
+  flex: 1 1 0;
+  display: flex;
+  gap: calc(16 * var(--u));
+}
+
+.elevation-root .stat--ruled {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 calc(16 * var(--u));
+  border-left: 1px solid var(--c-muted);
+}
