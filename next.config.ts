@@ -29,8 +29,11 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
+    // microphone=(self): o botao "Ditar" do Prism Ask (componente do agente de
+    // IA do financeiro, em /financeiro/agente) usa getUserMedia. So a propria
+    // origem pode pedir o microfone, nunca um iframe de terceiro.
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+    value: "camera=(), microphone=(self), geolocation=(), payment=(), usb=(), interest-cohort=()",
   },
 ];
 

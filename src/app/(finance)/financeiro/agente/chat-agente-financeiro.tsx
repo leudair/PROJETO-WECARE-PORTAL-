@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
+import { PrismAsk, type PrismAskHandle } from "@/components/prism-ask/PrismAsk";
+import type { Submitted } from "@/components/prism-ask/lib/input";
 import { perguntarAgenteAction } from "./actions";
 
 type Mensagem = { pergunta: string; resposta?: string; error?: string };
@@ -13,19 +15,26 @@ const SUGESTOES = [
 
 export function ChatAgenteFinanceiro() {
   const [mensagens, setMensagens] = useState<Mensagem[]>([]);
-  const [pergunta, setPergunta] = useState("");
-  const [pending, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
+  const prismRef = useRef<PrismAskHandle>(null);
 
-  function enviar(texto: string) {
+  function enviar(texto: string, arquivos: File[] = []) {
     const limpo = texto.trim();
-    if (!limpo || pending) return;
-    setPergunta("");
+    if (!limpo) return;
+    // O agente só recebe texto; um arquivo anexado vira contexto escrito na pergunta.
+    const comAnexos = arquivos.length ? `${limpo}\n\n(arquivos anexados: ${arquivos.map((f) => f.name).join(", ")})` : limpo;
     startTransition(async () => {
       const formData = new FormData();
-      formData.set("pergunta", limpo);
+      formData.set("pergunta", comAnexos);
       const result = await perguntarAgenteAction(undefined, formData);
       setMensagens((prev) => [...prev, { pergunta: limpo, resposta: result?.resposta, error: result?.error }]);
+      prismRef.current?.done();
+      if (result?.error) prismRef.current?.notice(result.error);
     });
+  }
+
+  function onSubmit(payload: Submitted) {
+    enviar(payload.text, payload.files);
   }
 
   return (
@@ -63,30 +72,7 @@ export function ChatAgenteFinanceiro() {
         </div>
       )}
 
-      {pending && <div className="card-glass max-w-[85%] p-4 text-sm text-muted">Pensando...</div>}
-
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          enviar(pergunta);
-        }}
-        className="flex items-center gap-2"
-      >
-        <input
-          value={pergunta}
-          onChange={(e) => setPergunta(e.target.value)}
-          placeholder="Pergunte sobre o financeiro..."
-          disabled={pending}
-          className="w-full rounded-lg border border-border bg-surface-2 px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-primary disabled:opacity-50"
-        />
-        <button
-          type="submit"
-          disabled={pending || !pergunta.trim()}
-          className="btn-glossy shrink-0 rounded-lg px-4 py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-50"
-        >
-          Perguntar
-        </button>
-      </form>
+      <PrismAsk ref={prismRef} onSubmit={onSubmit} />
     </div>
   );
 }

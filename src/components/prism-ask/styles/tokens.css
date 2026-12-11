@@ -1,0 +1,24 @@
+/* Tokens de design do Prism Ask. Escopados em .prism-root (o app inteiro compartilha
+   um único html/body, então nada aqui pode ficar em :root sem vazar pra outros
+   componentes). lib/tokens.ts lê essas variáveis com getComputedStyle.
+
+   --font fica como string literal (não "var(--font-prism)"): uma custom property
+   lida via JS nunca resolve var() aninhado, só o valor "especificado" cru — então
+   tem que ser o nome final já resolvido. A fonte real (Inter, peso 500) é
+   carregada via next/font/google e aplicada como className no componente; aqui
+   só precisamos do nome da família pro canvas usar no `ctx.font`. */
+.prism-root {
+  --bg: #e9ebee;
+  --light: #f7f8fa;
+  --shade: #c9ced6;
+  --ink: #14161a;
+  --ink-2: #6b7280;
+  --spec-1: #ff5a8a;
+  --spec-2: #ffc24b;
+  --spec-3: #5ad1ff;
+
+  --font: "Inter", sans-serif;
+  --font-weight: 500;
+  --text-size: 32;
+  --chip-size: 24;
+}
