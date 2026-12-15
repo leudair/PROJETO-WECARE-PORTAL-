@@ -1,14 +1,18 @@
 import { ArdenSite } from "./sites/arden/ArdenSite";
 import { ChestProSite } from "./sites/chest-pro/ChestProSite";
+import { CrystalAgencySite } from "./sites/crystal-agency/CrystalAgencySite";
 import { DriftSchoolSite } from "./sites/drift-school/DriftSchoolSite";
 import { ElevationSite } from "./sites/elevation-240/ElevationSite";
 import { FiorindaSite } from "./sites/fiorinda/FiorindaSite";
 import { FleurZeroSite } from "./sites/fleur-zero/FleurZeroSite";
 import { HardAgateSite } from "./sites/hard-agate/HardAgateSite";
 import { KernelCodeSite } from "./sites/kernel-code/KernelCodeSite";
+import { KitefoldSite } from "./sites/kitefold/KitefoldSite";
 import { KnowSugarSite } from "./sites/knowsugar/KnowSugarSite";
 import { LacrimaForestaSite } from "./sites/lacrima-foresta/LacrimaForestaSite";
+import { LamplitSite } from "./sites/lamplit/LamplitSite";
 import { MeluneSite } from "./sites/melune/MeluneSite";
+import { MersoieSite } from "./sites/mersoie/MersoieSite";
 import { MetalPieceSite } from "./sites/metal-piece/MetalPieceSite";
 import { RoundMetalSite } from "./sites/round-metal/RoundMetalSite";
 import { YourpeelSite } from "./sites/yourpeel/YourpeelSite";
@@ -31,4 +35,8 @@ export const VITRINE_SITES_REGISTRY: Record<string, () => React.ReactNode> = {
   "kernel-code": () => <KernelCodeSite />,
   "drift-school": () => <DriftSchoolSite />,
   yourpeel: () => <YourpeelSite />,
+  mersoie: () => <MersoieSite />,
+  kitefold: () => <KitefoldSite />,
+  "crystal-agency": () => <CrystalAgencySite />,
+  lamplit: () => <LamplitSite />,
 };

@@ -1,0 +1,161 @@
+.root {
+  --ink: #404162;
+  --haze: #eef2f8;
+  --paper: #ffffff;
+  font-family: var(--font-geist), sans-serif;
+  background: var(--haze);
+  color: var(--ink);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 28px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.logo {
+  font-family: var(--font-serif), serif;
+  font-style: italic;
+  font-size: 28px;
+}
+
+.nav {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.nav a {
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+}
+
+.nav a:hover {
+  opacity: 0.6;
+}
+
+.hero {
+  padding: 48px 28px 64px;
+  text-align: center;
+}
+
+.heroLabel {
+  font-size: 14px;
+  opacity: 0.6;
+  margin: 0 0 12px;
+}
+
+.heroTitle {
+  font-family: var(--font-serif), serif;
+  font-style: italic;
+  font-size: clamp(32px, 6vw, 64px);
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+  padding: 0 28px 64px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.card {
+  background: var(--paper);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.swatch {
+  aspect-ratio: 1;
+  position: relative;
+}
+
+.swatchNumber {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.4);
+  font-family: var(--font-geist), sans-serif;
+}
+
+.cardBody {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.name {
+  font-family: var(--font-serif), serif;
+  font-style: italic;
+  font-size: 32px;
+  margin: 0;
+}
+
+.sub {
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  opacity: 0.6;
+  margin: 0;
+}
+
+.desc {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 8px 0;
+  font-size: 13px;
+}
+
+.details dt {
+  opacity: 0.5;
+  margin: 0 0 2px;
+}
+
+.details dd {
+  margin: 0;
+}
+
+.cta {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ink);
+  color: var(--paper);
+  text-decoration: none;
+  border-radius: 999px;
+  height: 44px;
+  font-size: 14px;
+  transition: opacity 0.2s ease;
+}
+
+.cta:hover {
+  opacity: 0.85;
+}
+
+.footer {
+  padding: 32px 28px 48px;
+  opacity: 0.6;
+  font-size: 13px;
+  text-align: center;
+}
