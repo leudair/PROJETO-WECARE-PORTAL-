@@ -1,0 +1,276 @@
+.root {
+  --black: #000000;
+  --white: #ffffff;
+  --muted: rgba(255, 255, 255, 0.6);
+  --bronze: #94795b;
+  --tan: #c5a77d;
+  --glow: #be0d0d;
+
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--font-text), sans-serif;
+  font-stretch: 92%;
+  -webkit-font-smoothing: antialiased;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.headerRow {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 28px;
+}
+
+.logo {
+  font-family: var(--font-title), sans-serif;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+
+.nav {
+  display: flex;
+  gap: 32px;
+  font-size: 16px;
+}
+
+.nav a {
+  color: var(--white);
+  text-decoration: none;
+}
+
+.nav a:hover {
+  opacity: 0.6;
+}
+
+.pillWhite,
+.pillBronze {
+  display: inline-block;
+  border-radius: 99px;
+  padding: 12px 24px;
+  font-size: 16px;
+  text-decoration: none;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pillWhite {
+  background: var(--white);
+  color: var(--black);
+}
+
+.pillBronze {
+  background: var(--bronze);
+  color: var(--white);
+}
+
+.pillWhite:hover,
+.pillBronze:hover {
+  transform: scale(1.03);
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 96px 28px 64px;
+  text-align: center;
+}
+
+.glow {
+  position: absolute;
+  inset: auto 0 -40% 0;
+  height: 500px;
+  margin: 0 auto;
+  max-width: 1080px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--glow) 0%, rgba(190, 13, 13, 0) 70%);
+  filter: blur(80px);
+  pointer-events: none;
+}
+
+.byline {
+  position: relative;
+  color: var(--muted);
+  font-size: 16px;
+  margin-bottom: 24px;
+}
+
+.title {
+  position: relative;
+  font-family: var(--font-title), sans-serif;
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-shadow: 0 0 60px var(--glow);
+  margin: 0 0 32px;
+}
+
+.title span {
+  display: block;
+  font-size: clamp(2.5rem, 9vw, 5.5rem);
+}
+
+.ring {
+  position: relative;
+  width: min(420px, 70vw);
+  height: auto;
+  transform: rotate(-15deg);
+  transition: transform 0.4s ease;
+  margin: 0 auto 32px;
+  display: block;
+}
+
+.ring:hover {
+  transform: rotate(-9deg) scale(1.03);
+}
+
+.heroFoot {
+  position: relative;
+  max-width: 360px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+.lead {
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.philosophy {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+  padding: 80px 28px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.handWrap {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.hand {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.philoText {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.philoIntro h2,
+.collHeading h2 {
+  font-size: 28px;
+  font-weight: 400;
+  margin: 0 0 12px;
+}
+
+.muted {
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.statement {
+  font-size: 32px;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.collection {
+  padding: 80px 28px 96px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.collHeading {
+  max-width: 540px;
+  margin-bottom: 48px;
+}
+
+.points {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 56px;
+}
+
+.points h3 {
+  font-size: 18px;
+  font-weight: 400;
+  margin: 0 0 12px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 24px;
+}
+
+.card {
+  background: #0a0a0a;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  transition: transform 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+}
+
+.cardImg {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  margin-bottom: 16px;
+}
+
+.card h3 {
+  font-size: 18px;
+  font-weight: 400;
+  margin: 0 0 8px;
+}
+
+.footer {
+  text-align: center;
+  padding: 32px 28px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@media (max-width: 760px) {
+  .philosophy,
+  .points {
+    grid-template-columns: 1fr;
+  }
+}
