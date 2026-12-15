@@ -1,0 +1,96 @@
+.root {
+  background: #0d0d0d;
+  color: #f4f1ec;
+  font-family: var(--font-text), sans-serif;
+}
+
+.intro {
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ee240c;
+  padding: 40px 24px;
+}
+
+.wordmark {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  font-size: clamp(40px, 10vw, 120px);
+  color: #0d0d0d;
+  text-align: center;
+  margin: 0;
+}
+
+.home {
+  padding: 80px 24px 120px;
+}
+
+.layout {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: grid;
+  gap: 48px;
+  position: relative;
+}
+
+.mark {
+  height: 28px;
+  width: auto;
+}
+
+.about,
+.works,
+.contact {
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: #c9c4ba;
+}
+
+.introText {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(26px, 4.5vw, 52px);
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  margin: 24px 0 0;
+}
+
+.introText span {
+  display: block;
+}
+
+.flower {
+  display: flex;
+  justify-content: center;
+  margin: 40px 0;
+}
+
+.flower img {
+  max-width: 420px;
+  width: 100%;
+  height: auto;
+}
+
+.place {
+  font-size: 14px;
+  color: #c9c4ba;
+  text-align: center;
+  margin: 0;
+}
+
+.word {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  font-size: clamp(32px, 8vw, 80px);
+  color: #ee240c;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .layout {
+    gap: 32px;
+  }
+}

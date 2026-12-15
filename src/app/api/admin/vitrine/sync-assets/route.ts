@@ -166,6 +166,69 @@ const TEMPLATES: Record<string, { base: string; files: string[] }> = {
     base: "https://assets.uberdesigner.ai/yourpeel",
     files: ["cover.2ecd7724.jpg"],
   },
+  // mersoie: o template original e 100% procedural (agua, tecido e estampas
+  // geradas por codigo, sem nenhuma foto) — a versao simplificada usa so
+  // swatches de cor em CSS, entao so precisa da capa.
+  mersoie: {
+    base: "https://assets.uberdesigner.ai/mersoie",
+    files: ["cover.763bd4dc.jpg"],
+  },
+  // kitefold: versao simplificada, usa os 12 posteres reais dos trabalhos em
+  // grade estatica, sem a fita 3D em three.js nem o tecido com fisica do prompt original.
+  kitefold: {
+    base: "https://assets.uberdesigner.ai/kitefold",
+    files: [
+      "cover.eef20336.jpg",
+      "work-easylog-1440.webp",
+      "work-dj-zak-1440.webp",
+      "work-lacrima-foresta-1440.webp",
+      "work-metal-piece-1440.webp",
+      "work-wild-gallery-1440.webp",
+      "work-portale-1440.webp",
+      "work-planets-1440.webp",
+      "work-lucent-1440.webp",
+      "work-lucid-1440.webp",
+      "work-nightdesk-1440.webp",
+      "work-kaminari-1440.webp",
+      "work-alpha-project-1440.webp",
+    ],
+  },
+  // crystal-agency: versao simplificada, usa a logo e a imagem real do lirio
+  // de cristal, sem os shaders WebGL (pena de vidro, lirio virando wireframe) do prompt original.
+  "crystal-agency": {
+    base: "https://assets.uberdesigner.ai/crystal-agency",
+    files: ["cover.4cd1b0b0.jpg", "logo.svg", "flower-crystal.png"],
+  },
+  // lamplit: versao simplificada, usa a logo e os 21 posteres reais dos
+  // trabalhos em grade estatica, sem o livro 3D com paginas que viram numa mesa com abajur do prompt original.
+  lamplit: {
+    base: "https://assets.uberdesigner.ai/lamplit",
+    files: [
+      "cover.200264b6.jpg",
+      "logo.svg",
+      "case-easylog.jpg",
+      "case-lucid.jpg",
+      "case-lacrima-foresta.jpg",
+      "case-portale.jpg",
+      "case-knowsugar.jpg",
+      "case-lucent.jpg",
+      "case-metal-piece.jpg",
+      "case-hard-agate.jpg",
+      "case-wild-gallery.jpg",
+      "case-chest-pro.jpg",
+      "case-duo-card.jpg",
+      "case-kernel-code.jpg",
+      "case-moorline.jpg",
+      "case-planets.jpg",
+      "case-drift-school.jpg",
+      "case-dj-zak.jpg",
+      "case-alpha-project.jpg",
+      "case-ostrel.jpg",
+      "case-nyblo-one.jpg",
+      "case-orvane-cup.jpg",
+      "case-detent.jpg",
+    ],
+  },
 };
 
 const CONTENT_TYPES: Record<string, string> = {
