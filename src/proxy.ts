@@ -4,7 +4,7 @@ import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
 import { supabaseCookieOptions } from "@/lib/supabase/cookie-options";
 import { isVitrineSitesHost } from "@/lib/vitrine-sites-hosts";
 
-const PUBLIC_PATHS = ["/login", "/esqueci-senha", "/confirmar-redefinicao"];
+const PUBLIC_PATHS = ["/login", "/esqueci-senha", "/confirmar-redefinicao", "/entrar-com-email", "/confirmar-entrada"];
 
 // Paginas publicas por prefixo, abertas mesmo sem sessao, mas que NAO
 // redirecionam quem ja esta logado (diferente de PUBLIC_PATHS acima) — ex:
