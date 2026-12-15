@@ -58,6 +58,49 @@ const TEMPLATES: Record<string, { base: string; files: string[] }> = {
       "fonts/OFL-Geist.txt",
     ],
   },
+  // Versoes simplificadas (so o visual com CSS/fontes, sem o filme/animacao do
+  // prompt original): precisam so da foto de capa pra lista do admin.
+  fiorinda: {
+    base: "https://assets.uberdesigner.ai/fiorinda",
+    files: ["og-image.jpg"],
+  },
+  // metal-piece: versao simplificada, mas usa as fotos reais do anel/mao/pecas
+  // (sem video/WebGL/carrossel) — por isso precisa de mais que a capa.
+  "metal-piece": {
+    base: "https://assets.uberdesigner.ai/metal-piece",
+    files: [
+      "cover.6586534c.jpg",
+      "ring-hero.webp",
+      "hand.webp",
+      "arcane-loop-gold.webp",
+      "quiet-bloom-gold.webp",
+      "flora-ring-gold.webp",
+      "sacred-orbit-gold.webp",
+      "wild-relic-gold.webp",
+    ],
+  },
+  // round-metal: versao simplificada, usa a logo, o fundo e as fotos reais do
+  // anel (sem o filme 3D scroll-scrubado do prompt original).
+  "round-metal": {
+    base: "https://assets.uberdesigner.ai/round-metal",
+    files: [
+      "cover.fde3a905.jpg",
+      "img/logo.svg",
+      "img/bg.webp",
+      "img/photo-1-bg.webp",
+      "img/photo-1-ring.webp",
+      "img/photo-2-bg.webp",
+      "img/photo-2-ring.webp",
+      "img/photo-3-bg.webp",
+      "img/photo-3-ring.webp",
+    ],
+  },
+  // hard-agate: versao simplificada, usa a logo e as fotos reais do frasco e
+  // da rocha (sem a explosao em canvas nem as animacoes de scroll do prompt original).
+  "hard-agate": {
+    base: "https://assets.uberdesigner.ai/hard-agate",
+    files: ["cover.378f7228.jpg", "logo.svg", "bottle-tilted.webp", "scene3.webp"],
+  },
 };
 
 const CONTENT_TYPES: Record<string, string> = {
