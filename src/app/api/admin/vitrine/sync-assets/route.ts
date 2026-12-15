@@ -101,6 +101,30 @@ const TEMPLATES: Record<string, { base: string; files: string[] }> = {
     base: "https://assets.uberdesigner.ai/hard-agate",
     files: ["cover.378f7228.jpg", "logo.svg", "bottle-tilted.webp", "scene3.webp"],
   },
+  // fleur-zero: o template original e 100% 3D procedural (sem fotos) — a
+  // versao simplificada e so texto/tipografia, entao so precisa da capa.
+  "fleur-zero": {
+    base: "https://assets.uberdesigner.ai/fleur-zero",
+    files: ["cover.345879ac.jpg"],
+  },
+  // lacrima-foresta: versao simplificada, usa a logo e as fotos reais (ceu,
+  // esfera, cards), sem a gota animada em canvas nem o zoom de scroll do prompt original.
+  "lacrima-foresta": {
+    base: "https://assets.uberdesigner.ai/lacrima-foresta",
+    files: ["cover.98d2ccb7.jpg", "logo.svg", "sky.webp", "sphere.webp", "card-oil.webp", "card-fragrance.webp", "card-extraction.webp"],
+  },
+  // knowsugar: versao simplificada, usa a logo e as fotos reais do cubo/figura,
+  // sem o estouro de graos em WebGL nem o scroll pinado do prompt original.
+  knowsugar: {
+    base: "https://assets.uberdesigner.ai/knowsugar",
+    files: ["cover.4b88edba.jpg", "logo.svg", "cube.webp", "figure.webp"],
+  },
+  // melune: versao simplificada, usa a marca e o wordmark em SVG, sem a
+  // jornada pinada em WebGL (palpebras, portal de luz) do prompt original.
+  melune: {
+    base: "https://assets.uberdesigner.ai/melune",
+    files: ["cover.fcf36dbb.jpg", "mark.svg", "melune-wordmark.svg"],
+  },
 };
 
 const CONTENT_TYPES: Record<string, string> = {

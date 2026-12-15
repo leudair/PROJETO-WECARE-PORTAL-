@@ -1,7 +1,11 @@
 import { ArdenSite } from "./sites/arden/ArdenSite";
 import { ElevationSite } from "./sites/elevation-240/ElevationSite";
 import { FiorindaSite } from "./sites/fiorinda/FiorindaSite";
+import { FleurZeroSite } from "./sites/fleur-zero/FleurZeroSite";
 import { HardAgateSite } from "./sites/hard-agate/HardAgateSite";
+import { KnowSugarSite } from "./sites/knowsugar/KnowSugarSite";
+import { LacrimaForestaSite } from "./sites/lacrima-foresta/LacrimaForestaSite";
+import { MeluneSite } from "./sites/melune/MeluneSite";
 import { MetalPieceSite } from "./sites/metal-piece/MetalPieceSite";
 import { RoundMetalSite } from "./sites/round-metal/RoundMetalSite";
 
@@ -15,4 +19,8 @@ export const VITRINE_SITES_REGISTRY: Record<string, () => React.ReactNode> = {
   "metal-piece": () => <MetalPieceSite />,
   "round-metal": () => <RoundMetalSite />,
   "hard-agate": () => <HardAgateSite />,
+  "fleur-zero": () => <FleurZeroSite />,
+  "lacrima-foresta": () => <LacrimaForestaSite />,
+  knowsugar: () => <KnowSugarSite />,
+  melune: () => <MeluneSite />,
 };
