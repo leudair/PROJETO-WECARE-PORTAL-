@@ -125,6 +125,47 @@ const TEMPLATES: Record<string, { base: string; files: string[] }> = {
     base: "https://assets.uberdesigner.ai/melune",
     files: ["cover.fcf36dbb.jpg", "mark.svg", "melune-wordmark.svg"],
   },
+  // chest-pro: versao simplificada, usa a logo, o cavalo parado e as fotos
+  // reais dos treinadores, sem o canvas com glitch RGB nem o GSAP de scroll do prompt original.
+  "chest-pro": {
+    base: "https://assets.uberdesigner.ai/chest-pro",
+    files: [
+      "cover.0341be8a.jpg",
+      "logo.svg",
+      "knight-hd.webp",
+      "coach-1.webp",
+      "coach-2.webp",
+      "coach-3.webp",
+      "coach-4.webp",
+    ],
+  },
+  // kernel-code: versao simplificada, usa as dunas, a marca <K> parada e a
+  // arte ascii das maos, sem o three.js com vidro refratando nem o campo de particulas do prompt original.
+  "kernel-code": {
+    base: "https://assets.uberdesigner.ai/kernel-code",
+    files: ["cover.213903d7.jpg", "dunes.webp", "k-mark.svg", "hands-ascii.webp"],
+  },
+  // drift-school: versao simplificada, usa a logo e as fotos reais do asfalto
+  // e dos instrutores, sem o canvas com carros derrapando e fumaca nem o scroll cinematografico do prompt original.
+  "drift-school": {
+    base: "https://assets.uberdesigner.ai/drift-school",
+    files: [
+      "cover.be309cfd.jpg",
+      "logo.svg",
+      "asphalt.webp",
+      "car.webp",
+      "sean.webp",
+      "alex.webp",
+      "sean-car.webp",
+      "alex-car.webp",
+    ],
+  },
+  // yourpeel: o template original e uma camiseta em three.js andando sozinha
+  // com simulacao de tecido — a versao simplificada e so texto/tipografia, entao so precisa da capa.
+  yourpeel: {
+    base: "https://assets.uberdesigner.ai/yourpeel",
+    files: ["cover.2ecd7724.jpg"],
+  },
 };
 
 const CONTENT_TYPES: Record<string, string> = {

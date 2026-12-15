@@ -1,0 +1,422 @@
+.root {
+  --bg: #0b0b0b;
+  --white: #ffffff;
+  --orange: #ff5930;
+  --orange-hover: #ff7350;
+  --light: #e5eaf2;
+  --arc: #c4ccdc;
+  --ink: #1f1f1f;
+  --ink-strong: #020305;
+  --muted: #9e9e9e;
+  font-family: var(--font-mona), sans-serif;
+  background: var(--bg);
+  color: var(--white);
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 28px;
+  background: linear-gradient(rgba(0, 0, 0, 0.5), transparent);
+}
+
+.logo {
+  height: 28px;
+  width: auto;
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.menuPill {
+  background: var(--white);
+  color: #000;
+  padding: 0 20px;
+  height: 43px;
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+  font-size: 14px;
+}
+
+.menuButton {
+  width: 43px;
+  height: 43px;
+  border: 1px solid var(--white);
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero {
+  position: relative;
+  min-height: 92vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.asphalt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.heroOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.75) 70%);
+}
+
+.heroLabel {
+  position: relative;
+  z-index: 1;
+  font-size: 16px;
+  letter-spacing: -0.03em;
+  margin: 140px 28px 0;
+}
+
+.heroLabelLeft {
+  align-self: flex-start;
+}
+
+.heroLabelRight {
+  align-self: flex-end;
+  margin-top: -24px;
+}
+
+.heroBottom {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 20px;
+  gap: 24px;
+}
+
+.lead {
+  max-width: 320px;
+  text-align: center;
+  font-size: 16px;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.cta {
+  background: var(--orange);
+  color: var(--white);
+  padding: 0 20px;
+  height: 51px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  text-decoration: none;
+  font-size: 16px;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.cta:hover {
+  background: var(--orange-hover);
+  transform: scale(1.03);
+}
+
+.mega {
+  font-weight: 600;
+  letter-spacing: -0.08em;
+  font-size: clamp(60px, 22vw, 230px);
+  line-height: 1;
+  white-space: nowrap;
+  margin: 0;
+}
+
+.instructor {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  display: flex;
+}
+
+.instructorBg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.instructorOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.15) 50%);
+}
+
+.instructorCopy {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-width: 600px;
+}
+
+.instructorName {
+  font-size: clamp(36px, 6vw, 80px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+
+.instructorDetails {
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.role {
+  font-size: 16px;
+  max-width: 160px;
+  margin: 0;
+}
+
+.bio {
+  font-size: 16px;
+  line-height: 1.3;
+  max-width: 325px;
+  margin: 0;
+}
+
+.card {
+  position: relative;
+  z-index: 1;
+  align-self: flex-end;
+  margin: 28px;
+  margin-top: auto;
+  width: 325px;
+  background: var(--white);
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+.cardHead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.avatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 999px;
+  object-fit: cover;
+}
+
+.cardNumber {
+  font-size: 14px;
+  margin: 0;
+}
+
+.cardCar {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0;
+}
+
+.stats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.stats li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink-strong);
+  font-size: 14px;
+}
+
+.star {
+  color: var(--orange);
+  flex-shrink: 0;
+}
+
+.cardButton {
+  width: 100%;
+  height: 51px;
+  border-radius: 999px;
+  background: var(--orange);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-size: 16px;
+  transition: background-color 0.2s ease;
+}
+
+.cardButton:hover {
+  background: var(--orange-hover);
+}
+
+.basics {
+  position: relative;
+  background: var(--light);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow: hidden;
+  padding: 100px 28px;
+}
+
+.arc1,
+.arc2 {
+  position: absolute;
+  bottom: -300px;
+  right: -300px;
+  border: 37px solid var(--arc);
+  border-radius: 999px;
+}
+
+.arc1 {
+  width: 1412px;
+  height: 1412px;
+}
+
+.arc2 {
+  width: 924px;
+  height: 924px;
+}
+
+.laneCar {
+  position: absolute;
+  bottom: 60px;
+  right: 60px;
+  width: 220px;
+  opacity: 0.9;
+  transform: rotate(15deg);
+}
+
+.basicsHeadline {
+  position: relative;
+  z-index: 1;
+  font-weight: 700;
+  font-size: clamp(32px, 6vw, 80px);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  max-width: 675px;
+  margin: 0 0 40px;
+}
+
+.basicsHeadlineB {
+  text-align: right;
+  margin-left: auto;
+  max-width: 678px;
+}
+
+.basicsColumn {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 40px;
+  margin-top: 80px;
+  max-width: 325px;
+}
+
+.basicsLead {
+  font-size: 16px;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink-strong);
+  font-size: 16px;
+}
+
+.footer {
+  padding: 32px 28px 48px;
+  color: var(--ink);
+  background: var(--light);
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  .heroLabel {
+    margin: 100px 20px 0;
+  }
+
+  .heroLabelRight {
+    margin-top: 0;
+  }
+
+  .instructorCopy {
+    padding: 20px;
+  }
+
+  .instructorDetails {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card {
+    top: 90px;
+    margin: 20px;
+    width: auto;
+  }
+
+  .basics {
+    padding: 64px 20px;
+  }
+
+  .basicsHeadlineB {
+    text-align: right;
+  }
+
+  .basicsColumn {
+    margin-top: 40px;
+  }
+
+  .laneCar {
+    width: 140px;
+    bottom: 20px;
+    right: 20px;
+  }
+}

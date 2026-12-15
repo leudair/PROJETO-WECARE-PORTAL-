@@ -1,0 +1,288 @@
+.root {
+  --ink: #101010;
+  --lime: #a0b527;
+  --bone: #dedede;
+  --white: #ffffff;
+  font-family: var(--font-inter), sans-serif;
+  background: var(--ink);
+  color: var(--white);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 28px;
+  position: relative;
+}
+
+.markerTab {
+  position: absolute;
+  top: 0;
+  left: 40px;
+  width: 48px;
+  height: 24px;
+  background: var(--lime);
+}
+
+.wordmark {
+  text-decoration: none;
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.wordmarkYour {
+  color: var(--white);
+}
+
+.wordmarkPeel {
+  color: var(--lime);
+}
+
+.menuIcon {
+  font-size: 20px;
+}
+
+.hero {
+  position: relative;
+  background: var(--bone);
+  color: var(--ink);
+  min-height: 90vh;
+  display: grid;
+  grid-template-columns: 435px 1fr;
+  gap: 40px;
+  padding: 80px 28px 40px;
+}
+
+.heroLeft {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.collection {
+  font-size: 12px;
+  font-weight: 500;
+  margin: 0;
+  letter-spacing: 0.02em;
+}
+
+.asterisk {
+  font-size: 48px;
+  color: var(--lime);
+  align-self: flex-start;
+}
+
+.specs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.specLine {
+  font-size: 12px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.slash {
+  opacity: 0.45;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.heroRight {
+  background: radial-gradient(ellipse at center, #8f8f8f 0%, #676767 50%, #3f3f3f 100%);
+  border-radius: 4px;
+  color: var(--white);
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 24px;
+  position: relative;
+  min-height: 60vh;
+}
+
+.product {
+  font-size: 12px;
+  font-weight: 500;
+  position: absolute;
+  top: 40px;
+  left: 40px;
+  margin: 0;
+}
+
+.notes {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.note {
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  max-width: 220px;
+}
+
+.title {
+  font-size: clamp(48px, 9vw, 160px);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.body {
+  font-size: 12px;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  max-width: 420px;
+}
+
+.block {
+  position: absolute;
+  right: 28px;
+  bottom: 40px;
+  width: 300px;
+  background: var(--lime);
+  color: var(--ink);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.block p {
+  margin: 0;
+}
+
+.squiggle {
+  font-size: 20px;
+  opacity: 0.6;
+}
+
+.craft {
+  position: relative;
+  background: var(--ink);
+  padding: 96px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.craftLabel {
+  color: var(--lime);
+  font-size: 12px;
+  margin: 0;
+}
+
+.craftTapes {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.craftTitle {
+  background: var(--bone);
+  color: var(--ink);
+  display: inline-block;
+  width: fit-content;
+  padding: 12px 24px;
+  font-size: clamp(32px, 7vw, 100px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  margin: 0;
+  transform: rotate(-0.6deg);
+}
+
+.tapeB {
+  align-self: flex-end;
+  transform: rotate(0.5deg);
+}
+
+.asteriskSmall {
+  color: var(--lime);
+  font-size: 32px;
+}
+
+.craftNote {
+  font-size: 14px;
+  line-height: 1.4;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.craftButton {
+  width: fit-content;
+  background: var(--white);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 16px 28px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: transform 0.2s ease;
+}
+
+.craftButton:hover {
+  transform: scale(1.1);
+}
+
+.footRow {
+  display: flex;
+  gap: 48px;
+  flex-wrap: wrap;
+}
+
+.footer {
+  padding: 32px 28px 48px;
+  background: var(--ink);
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 13px;
+}
+
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 64px 20px 32px;
+  }
+
+  .heroRight {
+    min-height: 50vh;
+    padding: 28px;
+  }
+
+  .product {
+    position: static;
+  }
+
+  .block {
+    position: static;
+    width: auto;
+    margin-top: 24px;
+  }
+
+  .craft {
+    padding: 64px 20px;
+  }
+
+  .tapeB {
+    align-self: flex-start;
+  }
+}
