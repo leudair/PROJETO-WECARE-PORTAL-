@@ -1,0 +1,114 @@
+.root {
+  background: #000000;
+  color: #f9f9f9;
+  font-family: var(--font-jakarta), sans-serif;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px clamp(20px, 4vw, 64px);
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.mark {
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: -0.5px;
+}
+
+.nav {
+  display: flex;
+  gap: 28px;
+  font-size: 14px;
+  color: rgba(249, 249, 249, 0.56);
+}
+
+.cta {
+  background: #f9f9f9;
+  color: #000000;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 12px 20px;
+  border-radius: 26px;
+  text-decoration: none;
+}
+
+.hero {
+  padding: 60px clamp(20px, 4vw, 64px) 80px;
+}
+
+.hello {
+  color: #f16001;
+  font-weight: 600;
+  font-size: 20px;
+  margin: 0 0 16px;
+}
+
+.role {
+  font-weight: 700;
+  font-size: clamp(48px, 9vw, 112px);
+  line-height: 0.95;
+  letter-spacing: -3px;
+  margin: 0 0 24px;
+}
+
+.lead {
+  color: #a7a7a7;
+  font-size: 18px;
+  max-width: 440px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1px;
+  background: #333333;
+  border-top: 1px solid #333333;
+  border-bottom: 1px solid #333333;
+}
+
+.card {
+  background: #000000;
+  padding: 32px 28px;
+  position: relative;
+}
+
+.index {
+  display: block;
+  color: #646464;
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+.tags {
+  display: block;
+  color: #a7a7a7;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.title {
+  font-weight: 700;
+  font-size: 32px;
+  letter-spacing: -1px;
+  margin: 0 0 16px;
+}
+
+.desc {
+  color: #a7a7a7;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.desc span {
+  display: block;
+}
+
+.footer {
+  padding: 32px clamp(20px, 4vw, 64px) 48px;
+  color: #646464;
+  font-size: 13px;
+}
