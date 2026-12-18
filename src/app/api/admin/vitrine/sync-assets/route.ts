@@ -229,6 +229,34 @@ const TEMPLATES: Record<string, { base: string; files: string[] }> = {
       "case-detent.jpg",
     ],
   },
+  // darkroom-portfolio: o template original so tem videos dos projetos (sem
+  // posteres) — a versao simplificada e so texto/tipografia, entao so precisa da capa.
+  "darkroom-portfolio": {
+    base: "https://assets.uberdesigner.ai/darkroom-portfolio",
+    files: ["cover.244b18d8.jpg"],
+  },
+  // mara-vellin: versao simplificada, usa as 28 fotos reais em grade estatica,
+  // sem a esfera 3D que vira grade sob vidro curvo do prompt original.
+  "mara-vellin": {
+    base: "https://assets.uberdesigner.ai/mara-vellin",
+    files: ["cover.b86f3b72.jpg", ...Array.from({ length: 28 }, (_, i) => `thumb/${String(i + 1).padStart(2, "0")}.webp`)],
+  },
+  // emil-ostrev: versao simplificada, usa as 30 fotos reais em grade estatica,
+  // sem a helice 3D em three.js do prompt original.
+  "emil-ostrev": {
+    base: "https://assets.uberdesigner.ai/emil-ostrev",
+    files: ["cover.07563fb1.jpg", ...Array.from({ length: 30 }, (_, i) => `photos/${String(i + 1).padStart(2, "0")}.jpg`)],
+  },
+  // nora-vale: versao simplificada, usa a foto real do video (still) e as 12
+  // fotos reais do rolo, sem o pincel de fluido em WebGL2 do prompt original.
+  "nora-vale": {
+    base: "https://assets.uberdesigner.ai/nora-vale",
+    files: [
+      "cover.9f74286d.jpg",
+      "img/hero_poster.webp",
+      ...Array.from({ length: 12 }, (_, i) => `cards/card_${String(i + 1).padStart(2, "0")}.webp`),
+    ],
+  },
 };
 
 const CONTENT_TYPES: Record<string, string> = {
