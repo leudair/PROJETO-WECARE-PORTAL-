@@ -97,6 +97,14 @@ export function ReceiptIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function FolderIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z" />
+    </Icon>
+  );
+}
+
 export function InvoiceIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Icon {...props}>

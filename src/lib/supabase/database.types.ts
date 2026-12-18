@@ -348,6 +348,28 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["despesas"]["Insert"]>;
         Relationships: [];
       };
+      contas_pagas: {
+        Row: {
+          id: string;
+          mes_chave: string;
+          data_pagamento: string;
+          arquivo_path: string;
+          nome_arquivo: string;
+          created_by: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          mes_chave: string;
+          data_pagamento: string;
+          arquivo_path: string;
+          nome_arquivo: string;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["contas_pagas"]["Insert"]>;
+        Relationships: [];
+      };
       site_showcase: {
         Row: {
           id: string;
