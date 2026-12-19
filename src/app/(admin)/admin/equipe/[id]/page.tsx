@@ -8,21 +8,16 @@ import {
   formatarHora,
   lembretesTelegram,
   pagamentosLinks,
+  painelVendedora,
+  PERIODOS_PAINEL,
+  periodoPainel,
   relatoriosDaVendedora,
-  resumoVendedora,
 } from "@/lib/data/portal";
-import { ResumoCards } from "@/components/resumo-cards";
+import { PainelVendedoraCards } from "@/components/painel-vendedora-cards";
 import { PagamentosLinks } from "@/components/pagamentos-links";
 import { TelegramLembretes } from "@/components/telegram-lembretes";
 import { AssinaturaForm } from "@/components/assinatura-form";
 import { gerenteAssinarAction } from "@/lib/actions/assinatura";
-
-const PERIODOS = [
-  { chave: "hoje", label: "Hoje", dias: 0 },
-  { chave: "7", label: "7 dias", dias: 6 },
-  { chave: "15", label: "15 dias", dias: 14 },
-  { chave: "30", label: "30 dias", dias: 29 },
-] as const;
 
 function dataBR(dia: string) {
   return new Date(`${dia}T00:00:00`).toLocaleDateString("pt-BR");
@@ -37,16 +32,16 @@ export default async function FichaVendedoraPage({
 }) {
   const { id } = await params;
   const { periodo: periodoParam } = await searchParams;
-  const periodo = PERIODOS.find((p) => p.chave === periodoParam) ?? PERIODOS[0];
+  const periodo = periodoPainel(periodoParam);
   const ate = todayInSaoPaulo();
-  const de = addDays(ate, -periodo.dias);
+  const de = addDays(ate, -(periodo.dias - 1));
 
   const supabase = await createClient();
   const { data: profile } = await supabase.from("profiles").select("*").eq("id", id).maybeSingle();
   if (!profile) notFound();
 
-  const [resumo, expedientes, relatorios, telegram, pagamentos] = await Promise.all([
-    resumoVendedora(id, de, ate),
+  const [painel, expedientes, relatorios, telegram, pagamentos] = await Promise.all([
+    painelVendedora(id, periodo.dias),
     expedientesDaVendedora(id, 15),
     relatoriosDaVendedora(id, 15),
     lembretesTelegram(id, 30, 200),
@@ -64,7 +59,10 @@ export default async function FichaVendedoraPage({
         <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-bold tracking-tight text-foreground">{profile.full_name}</h1>
           <div className="flex flex-wrap gap-2">
-            <Link href={`/admin/equipe/${id}/ver-como`} className="btn-vidro btn-vidro-ativo">
+            <Link href={`/admin/equipe/${id}/vendas`} className="btn-vidro btn-vidro-ativo">
+              Vendas dela
+            </Link>
+            <Link href={`/admin/equipe/${id}/ver-como`} className="btn-vidro">
               Ver como ela
             </Link>
             <Link href={`/admin/funcionario/${id}`} className="btn-vidro">
@@ -91,20 +89,22 @@ export default async function FichaVendedoraPage({
       </div>
 
       <nav className="barra-vidro">
-        {PERIODOS.map((p) => (
+        {PERIODOS_PAINEL.map((p) => (
           <Link key={p.chave} href={`?periodo=${p.chave}`} className={p.chave === periodo.chave ? "ativo" : ""}>
             {p.label}
           </Link>
         ))}
       </nav>
 
-      {resumo ? (
-        <ResumoCards resumo={resumo} />
+      {painel ? (
+        <PainelVendedoraCards painel={painel} />
       ) : (
         <p className="text-sm text-muted">Não foi possível carregar os números.</p>
       )}
 
-      {pagamentos && <PagamentosLinks dados={pagamentos} titulo="Links de pagamento" />}
+      {pagamentos && (
+        <PagamentosLinks dados={pagamentos} titulo="Links de pagamento" telegram={{ profileId: id, dias: periodo.dias }} />
+      )}
 
       {telegram && <TelegramLembretes dados={telegram} mostrarLista />}
 

@@ -52,6 +52,77 @@ export interface DisparoCampanha {
   ultimo_envio: string | null;
 }
 
+// Painel da vendedora (portal_painel_vendedora): vendas do Financeiro + loja + IA WeCare,
+// e o Telegram, no periodo e nas mesmas datas do mes anterior.
+export interface MetricasPeriodo {
+  de: string;
+  ate: string;
+  vendas_qtd: number;
+  vendas_valor: number;
+  financeiro_qtd: number;
+  financeiro_valor: number;
+  loja_qtd: number;
+  loja_valor: number;
+  ia_qtd: number;
+  ia_valor: number;
+  tg_enviados: number;
+  tg_abriram: number;
+  tg_chamei: number;
+  tg_nao_consegui: number;
+}
+
+export interface PainelVendedora {
+  codigo: string | null;
+  dias: number;
+  atual: MetricasPeriodo;
+  anterior: MetricasPeriodo;
+  mes: MetricasPeriodo;
+  origens: { origem: string; qtd: number }[];
+  no_telegram: boolean;
+}
+
+export interface VendaItem {
+  origem: "financeiro" | "loja" | "ia";
+  quando: string;
+  valor: number;
+  telefone: string;
+  nome: string | null;
+  descricao: string | null;
+}
+
+export interface MinhasVendas {
+  de: string;
+  ate: string;
+  clientes: number;
+  lista: VendaItem[];
+}
+
+export type GrupoCards = "vendas" | "nao_pagos";
+
+export interface CardsTelegramResultado {
+  clientes: number;
+  enviar?: number;
+  enviados?: number;
+  pulados: number;
+  no_telegram?: boolean;
+}
+
+export interface CustoIaLinha {
+  codigo: string;
+  nome: string;
+  faturamento: number;
+  custo_usd: number;
+  custo_brl: number;
+  pct: number | null;
+}
+
+export interface CustoIa {
+  de: string;
+  ate: string;
+  dolar: number;
+  linhas: CustoIaLinha[];
+}
+
 // Pagamentos dos links que a vendedora pediu ao Financeiro (portal_pagamentos_links).
 export interface PagamentoLinkItem {
   id: number;
@@ -762,6 +833,13 @@ export interface Database {
         Args: { p_profile: string; p_de: string; p_ate: string; p_limite?: number };
         Returns: PagamentosLinks | null;
       };
+      portal_painel_vendedora: { Args: { p_profile: string; p_dias: number }; Returns: PainelVendedora | null };
+      portal_minhas_vendas: { Args: { p_profile: string; p_dias: number }; Returns: MinhasVendas | null };
+      portal_cards_telegram: {
+        Args: { p_profile: string; p_dias: number; p_grupo: GrupoCards; p_confirmar: boolean };
+        Returns: CardsTelegramResultado;
+      };
+      portal_custo_ia: { Args: { p_de: string; p_ate: string }; Returns: CustoIa };
       get_weekly_leaderboard: {
         Args: Record<PropertyKey, never>;
         Returns: {

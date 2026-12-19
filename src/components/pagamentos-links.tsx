@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { PagamentoLinkItem, PagamentosLinks as Dados } from "@/lib/supabase/database.types";
+import { EnviarTelegramBotao } from "@/components/enviar-telegram-botao";
 
 function moeda(v: number) {
   return Number(v ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -46,11 +47,14 @@ export function PagamentosLinks({
   periodos,
   periodoAtivo,
   titulo = "Meus links de pagamento",
+  telegram,
 }: {
   dados: Dados;
   titulo?: string;
   periodos?: PeriodoLink[];
   periodoAtivo?: string;
+  // Com isso, a lista aberta ganha o botao que manda o card no Telegram para todos dela.
+  telegram?: { profileId: string; dias: number };
 }) {
   const [aba, setAba] = useState<Aba | null>(null);
   const lista: PagamentoLinkItem[] = aba === "aprovados" ? dados.aprovados : aba === "nao_aprovados" ? dados.nao_aprovados : [];
@@ -109,6 +113,22 @@ export function PagamentosLinks({
           Ainda no prazo para pagar: {dados.aguardando_qtd} {dados.aguardando_qtd === 1 ? "link" : "links"}, {moeda(dados.aguardando_valor)}. Só
           entram em não aprovados se o prazo vencer.
         </p>
+      )}
+
+      {aba && telegram && lista.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs text-muted">
+            {aba === "aprovados"
+              ? "Chame quem pagou para saber como foi o serviço."
+              : "Chame quem pediu o link e não pagou, para fechar a venda."}
+          </p>
+          <EnviarTelegramBotao
+            profileId={telegram.profileId}
+            dias={telegram.dias}
+            grupo={aba === "aprovados" ? "vendas" : "nao_pagos"}
+            rotulo="Enviar todos no Telegram"
+          />
+        </div>
       )}
 
       {aba &&
