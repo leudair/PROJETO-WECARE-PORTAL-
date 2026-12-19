@@ -23,7 +23,9 @@ export function getEmployeeAiUrl(fullName: string): string {
   return code ? `${IAWECARE_BASE}/${code}` : IAWECARE_BASE;
 }
 
+// A Loja WeCare so reconhece a referencia por ?ref= na pagina inicial (nao
+// tem rota /w1 configurada no site, so le o parametro via JS).
 export function getEmployeeLojaUrl(fullName: string): string | null {
   const code = getEmployeeWCode(fullName);
-  return code ? `${LOJAWECARE_BASE}/${code}` : null;
+  return code ? `${LOJAWECARE_BASE}/?ref=${code}` : null;
 }
