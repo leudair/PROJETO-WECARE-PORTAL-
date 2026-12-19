@@ -7,12 +7,10 @@ import {
   listReunioesDoMes,
   restaurarReuniao,
   atualizarStatusReuniao,
-  STATUS_OPTIONS,
-  STATUS_LABEL,
   type ReuniaoItem,
   type ReuniaoExcluida,
-  type ReuniaoStatus,
 } from "./actions";
+import { STATUS_OPTIONS, STATUS_LABEL, type ReuniaoStatus } from "./status";
 
 const MONTH_FULL = [
   "janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",

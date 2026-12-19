@@ -2,15 +2,7 @@
 
 import { requireAdmin } from "@/lib/data/auth";
 import { createClient } from "@/lib/supabase/server";
-
-export const STATUS_OPTIONS = ["agendada", "confirmada", "concluida", "cancelada"] as const;
-export type ReuniaoStatus = (typeof STATUS_OPTIONS)[number];
-export const STATUS_LABEL: Record<ReuniaoStatus, string> = {
-  agendada: "Agendada",
-  confirmada: "Confirmada",
-  concluida: "Concluída",
-  cancelada: "Cancelada",
-};
+import { STATUS_OPTIONS, type ReuniaoStatus } from "./status";
 
 export type ReuniaoItem = {
   id: string;
