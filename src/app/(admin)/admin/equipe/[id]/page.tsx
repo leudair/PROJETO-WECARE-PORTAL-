@@ -77,7 +77,9 @@ export default async function FichaVendedoraPage({
                 Site dela
               </a>
             )}
-            <span className="btn-vidro cursor-default opacity-50" title="Em breve">CRM (em breve)</span>
+            <Link href={`/admin/crm?v=${id}`} className="btn-vidro">
+              CRM dela
+            </Link>
             <span className="btn-vidro cursor-default opacity-50" title="Em breve">Loja online (em breve)</span>
           </div>
         </div>

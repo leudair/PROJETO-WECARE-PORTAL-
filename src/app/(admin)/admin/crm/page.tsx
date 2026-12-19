@@ -5,7 +5,8 @@ import "./crm-board.css";
 import { listCrmBoard } from "@/lib/data/admin";
 import CrmBoard from "./CrmBoard";
 
-export default async function CrmPage() {
+export default async function CrmPage({ searchParams }: { searchParams: Promise<{ v?: string }> }) {
+  const { v: initialOwner } = await searchParams;
   const { columns, stats } = await listCrmBoard();
-  return <CrmBoard columns={columns} stats={stats} />;
+  return <CrmBoard columns={columns} stats={stats} initialOwner={initialOwner} />;
 }
