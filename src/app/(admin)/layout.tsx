@@ -44,7 +44,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     // apagar a tela/dados, pra religar depois se decidirem usar.
     ...(mySiteUrl ? [{ href: mySiteUrl, label: "Meu site", icon: <SiteIcon className="h-5 w-5" />, external: true }] : []),
     { href: "/admin/ia", label: "IA WeCare", icon: <AiIcon className="h-5 w-5" /> },
-    { href: "https://radar.portalwecare.com.br", label: "Análise de perfil", icon: <RadarIcon className="h-5 w-5" />, external: true },
+    { href: "/admin/analise", label: "Análise de perfil", icon: <RadarIcon className="h-5 w-5" />, matchPrefix: true },
     // Abaixo do Radar, a pedido: CRM da equipe, com acesso de W1 ao ultimo W cadastrado.
     { href: "/admin/crm", label: "CRM da equipe", icon: <CrmIcon className="h-5 w-5" /> },
     { href: "/admin/vitrine", label: "Vitrine de Sites", icon: <ShowcaseIcon className="h-5 w-5" /> },

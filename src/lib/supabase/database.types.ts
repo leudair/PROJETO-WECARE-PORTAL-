@@ -274,6 +274,22 @@ export type ProfileRole = "employee" | "admin" | "manager" | "financeiro";
 export interface Database {
   public: {
     Tables: {
+      analises_perfil: {
+        Row: {
+          id: string;
+          criado_por: string;
+          usuario: string;
+          perfil: AnalisePerfilDados;
+          reels: unknown;
+          posts: unknown;
+          resultado: AnaliseResultado;
+          custo_usd: number | null;
+          criado_em: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       profiles: {
         Row: {
           id: string;
@@ -967,4 +983,54 @@ export type EquipeResumo = {
   de_ant: string;
   ate_ant: string;
   pessoas: Record<string, EquipePessoa>;
+};
+
+// Analise de perfil do Instagram (tabela analises_perfil, gravada pela funcao analise-perfil).
+export type AnalisePerfilDados = {
+  username: string;
+  nome: string | null;
+  bio: string | null;
+  link: string | null;
+  categoria: string | null;
+  verificado: boolean;
+  foto: string | null;
+  seguidores: number | null;
+  seguindo: number | null;
+  publicacoes: number | null;
+};
+export type AnalisePilar = {
+  id: string;
+  nome: string;
+  nota: number;
+  max: number;
+  resumo: string;
+  status: "bom" | "medio" | "ruim";
+};
+export type AnaliseReels = {
+  url: string | null;
+  views: number | null;
+  curtidas: number | null;
+  comentarios: number | null;
+  data: string | null;
+  legenda: string;
+  capa: string | null;
+};
+export type AnaliseResultado = {
+  nota: number;
+  nivel: string;
+  pilares: AnalisePilar[];
+  numeros: {
+    seguidores: number;
+    seguindo: number | null;
+    publicacoes: number | null;
+    media_views: number | null;
+    alcance_pct: number | null;
+    engajamento_pct: number | null;
+    posts_30d: number;
+    reels_analisados: number;
+  };
+  melhor: AnaliseReels | null;
+  pior: AnaliseReels | null;
+  recomendacoes: { titulo: string; texto: string }[];
+  pacote: { nome: string; preco: number; publicacoes: number; views_extra: number; views_depois: number | null };
 };
