@@ -154,8 +154,16 @@ function ColumnBlock({
   );
 }
 
-export default function CrmBoard({ columns, stats }: { columns: Column[]; stats: Stats }) {
-  const [owner, setOwner] = useState("todas");
+export default function CrmBoard({
+  columns,
+  stats,
+  initialOwner,
+}: {
+  columns: Column[];
+  stats: Stats;
+  initialOwner?: string;
+}) {
+  const [owner, setOwner] = useState(initialOwner ?? "todas");
   const [pais, setPais] = useState("todos");
   const [month, setMonth] = useState("todos");
   const tiltRef = useRef<HTMLDivElement>(null);
