@@ -15,9 +15,12 @@ export function getEmployeeSiteUrl(fullName: string): string | null {
   return code ? `${WECAREMIDIAS_BASE}/${code}` : null;
 }
 
-export function getEmployeeAiUrl(fullName: string): string | null {
+// A IA WeCare (iawecare.com.br) aparece para todo mundo no Portal. Quem tem
+// codigo W abre o link com a referencia dela (a venda fica marcada no nome
+// dela); quem nao tem (CEO, financeiro) abre o endereco principal.
+export function getEmployeeAiUrl(fullName: string): string {
   const code = getEmployeeWCode(fullName);
-  return code ? `${IAWECARE_BASE}/${code}` : null;
+  return code ? `${IAWECARE_BASE}/${code}` : IAWECARE_BASE;
 }
 
 export function getEmployeeLojaUrl(fullName: string): string | null {

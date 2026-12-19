@@ -35,7 +35,7 @@ export default async function FinanceLayout({ children }: { children: React.Reac
       ? [{ href: "/admin/employees", label: "Funcionários", icon: <EmployeesIcon className="h-5 w-5" /> }]
       : []),
     ...(mySiteUrl ? [{ href: mySiteUrl, label: "Meu site", icon: <SiteIcon className="h-5 w-5" />, external: true }] : []),
-    ...(myAiUrl ? [{ href: myAiUrl, label: "Minha IA", icon: <AiIcon className="h-5 w-5" />, external: true }] : []),
+    { href: myAiUrl, label: "IA WeCare", icon: <AiIcon className="h-5 w-5" />, external: true },
     { href: "https://t.me/agenciawecare_bot", label: "Bot de avisos", icon: <TelegramIcon className="h-5 w-5" />, external: true },
     { href: "/financeiro/agente", label: "Agente", icon: <AiIcon className="h-5 w-5" /> },
     { href: "#", label: "Reunião", icon: <MeetingIcon className="h-5 w-5" />, disabled: true },
