@@ -11,7 +11,8 @@ function formatDate(iso: string) {
 
 const VISIBLE_COUNT = 3;
 
-export function DateList({ dates }: { dates: DateSummary[] }) {
+// hrefDia: no "Ver como" do CEO o clique leva para a ficha dela no admin.
+export function DateList({ dates, hrefDia }: { dates: DateSummary[]; hrefDia?: string }) {
   const [expanded, setExpanded] = useState(false);
   const visible = expanded ? dates : dates.slice(0, VISIBLE_COUNT);
   const hidden = dates.length - visible.length;
@@ -21,7 +22,7 @@ export function DateList({ dates }: { dates: DateSummary[] }) {
       {visible.map(({ date, total, leads, clientes }) => (
         <Link
           key={date}
-          href={`/dashboard/dia/${date}`}
+          href={hrefDia ?? `/dashboard/dia/${date}`}
           className="card-glass group flex flex-wrap items-center justify-between gap-3 p-5 transition hover:border-primary/40"
         >
           <div className="flex min-w-0 items-center gap-3.5">

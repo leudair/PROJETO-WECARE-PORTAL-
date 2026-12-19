@@ -31,6 +31,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   const navItems: SidebarNavItem[] = [
     { href: "/admin", label: "Visão geral", icon: <OverviewIcon className="h-5 w-5" /> },
+    // Area do Investidor: so o CEO (gerente nao ve).
+    ...(profile.role === "admin"
+      ? [{ href: "/admin/investidor", label: "Investidor", icon: <FinanceIcon className="h-5 w-5" /> }]
+      : []),
     { href: "/admin/equipe", label: "Equipe hoje", icon: <BellIcon className="h-5 w-5" />, matchPrefix: true },
     { href: "/admin/contatos", label: "Contatos", icon: <EmployeesIcon className="h-5 w-5" /> },
     { href: "/financeiro", label: "Financeiro", icon: <FinanceIcon className="h-5 w-5" />, matchPrefix: true },

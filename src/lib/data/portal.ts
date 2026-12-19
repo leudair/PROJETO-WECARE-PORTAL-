@@ -13,6 +13,7 @@ import type {
   PainelVendedora,
   PortalResumo,
   VisaoGeral,
+  Investidor,
 } from "@/lib/supabase/database.types";
 import { todayInSaoPaulo } from "@/lib/date";
 
@@ -241,6 +242,14 @@ export async function custoIa(de: string, ate: string): Promise<CustoIa | null> 
 export async function visaoGeral(ano: number): Promise<VisaoGeral | null> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("portal_visao_geral", { p_ano: ano });
+  if (error) return null;
+  return data;
+}
+
+// Area do Investidor: so o CEO (a funcao do banco recusa gerente e vendedora).
+export async function investidor(): Promise<Investidor | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("portal_investidor");
   if (error) return null;
   return data;
 }

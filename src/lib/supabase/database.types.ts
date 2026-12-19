@@ -157,6 +157,58 @@ export interface VisaoGeral {
   ranking: VisaoGeralPessoa[];
 }
 
+export interface InvestidorSemana {
+  de: string;
+  ate: string;
+  faturamento: number;
+  vendas: number;
+  clientes: number;
+  recompra_pct: number | null;
+  anuncios: number | null;
+  retorno_anuncio: number | null;
+  saldo_contas: number | null;
+}
+
+export interface InvestidorCenario {
+  id: string;
+  nome: string;
+  faturamento_mes: number | null;
+  lucro_mes: number | null;
+  lucro_ano: number;
+  vendas_por_real: number | null;
+  nota: string;
+}
+
+export interface InvestidorPlano {
+  fonte: string;
+  aporte: {
+    valor: number;
+    participacao_pct: number;
+    formato: string;
+    valor_empresa_antes: number;
+    valor_empresa_depois: number;
+    retorno: string;
+    distribuicao_lucro_pct: number | null;
+    distribuicao_nota: string;
+    forma_pagamento: string | null;
+  };
+  destino: { area: string; valor: number; pct: number; como: string; retorno: string }[];
+  etapas: { etapa: string; quando: string; libera: string; condicao: string }[];
+  cenarios: InvestidorCenario[];
+  estabiliza_meses: number;
+  meta_payback: string;
+  empate_anuncio: string;
+  regras: string[];
+  pendentes: string[];
+}
+
+export interface Investidor {
+  hoje: string;
+  base_recompra_desde: string | null;
+  semanas: { ultima: InvestidorSemana; anterior: InvestidorSemana };
+  plano: InvestidorPlano | null;
+}
+
 export interface CustoIa {
   de: string;
   ate: string;
@@ -882,6 +934,7 @@ export interface Database {
       };
       portal_custo_ia: { Args: { p_de: string; p_ate: string }; Returns: CustoIa };
       portal_visao_geral: { Args: { p_ano: number }; Returns: VisaoGeral };
+      portal_investidor: { Args: Record<PropertyKey, never>; Returns: Investidor };
       get_weekly_leaderboard: {
         Args: Record<PropertyKey, never>;
         Returns: {
