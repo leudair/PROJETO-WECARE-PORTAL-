@@ -12,6 +12,7 @@ import type {
   PagamentosLinks,
   PainelVendedora,
   PortalResumo,
+  VisaoGeral,
 } from "@/lib/supabase/database.types";
 import { todayInSaoPaulo } from "@/lib/date";
 
@@ -232,6 +233,14 @@ export async function minhasVendas(profileId: string, dias: number): Promise<Min
 export async function custoIa(de: string, ate: string): Promise<CustoIa | null> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("portal_custo_ia", { p_de: de, p_ate: ate });
+  if (error) return null;
+  return data;
+}
+
+// Visao geral do CEO: mes atual x mesmas datas do mes anterior, custos por mes e ranking por pessoa no ano.
+export async function visaoGeral(ano: number): Promise<VisaoGeral | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("portal_visao_geral", { p_ano: ano });
   if (error) return null;
   return data;
 }

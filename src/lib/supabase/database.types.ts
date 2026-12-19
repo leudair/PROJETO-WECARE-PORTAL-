@@ -116,6 +116,47 @@ export interface CustoIaLinha {
   pct: number | null;
 }
 
+export interface VisaoGeralPeriodo {
+  de: string;
+  ate: string;
+  vendas_qtd: number;
+  faturamento: number;
+  ticket: number;
+  custo_ia: number;
+}
+
+export interface VisaoGeralMes {
+  mes: string;
+  fechamento: number;
+  anuncios: number;
+  custo_operacional: number;
+  custo_ia: number;
+}
+
+export interface VisaoGeralPessoa {
+  nome: string;
+  codigo: string | null;
+  semanas: number;
+  primeira: string;
+  ultima: string;
+  saiu: boolean;
+  faturamento: number;
+  custo_operacional: number;
+  anuncios: number;
+  custo_ia: number;
+  resultado: number;
+  margem: number | null;
+}
+
+export interface VisaoGeral {
+  ano: number;
+  hoje: string;
+  dolar: number;
+  mes: { atual: VisaoGeralPeriodo; anterior: VisaoGeralPeriodo };
+  mensal: VisaoGeralMes[];
+  ranking: VisaoGeralPessoa[];
+}
+
 export interface CustoIa {
   de: string;
   ate: string;
@@ -840,6 +881,7 @@ export interface Database {
         Returns: CardsTelegramResultado;
       };
       portal_custo_ia: { Args: { p_de: string; p_ate: string }; Returns: CustoIa };
+      portal_visao_geral: { Args: { p_ano: number }; Returns: VisaoGeral };
       get_weekly_leaderboard: {
         Args: Record<PropertyKey, never>;
         Returns: {

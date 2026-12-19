@@ -41,13 +41,26 @@ function CustomTooltip({ active, payload }: TooltipContentProps) {
 // Grafico grande de faturamento historico da empresa (todos os meses
 // disponiveis, de 2024 pra ca) — pedido pelo CEO pra ser "bonito, que chama
 // atencao" na Visao geral, em vez dos KPIs simples que tinham ali antes.
-export function CompanyRevenueChart({ data }: { data: FaturamentoMes[] }) {
+// comparacao: % do mes atual ate hoje x mesmas datas do mes anterior (vem do banco).
+// Sem ela, o selo comparava o mes pela metade com o mes anterior inteiro.
+export function CompanyRevenueChart({
+  data,
+  comparacao,
+}: {
+  data: FaturamentoMes[];
+  comparacao?: { pct: number | null; rotulo: string };
+}) {
   const tiltRef = useRef<HTMLDivElement>(null);
 
   const total = data.reduce((sum, m) => sum + m.faturamento, 0);
   const atual = data[data.length - 1];
   const anterior = data[data.length - 2];
-  const delta = anterior && anterior.faturamento > 0 ? ((atual.faturamento - anterior.faturamento) / anterior.faturamento) * 100 : null;
+  const delta = comparacao
+    ? comparacao.pct
+    : anterior && anterior.faturamento > 0
+      ? ((atual.faturamento - anterior.faturamento) / anterior.faturamento) * 100
+      : null;
+  const rotuloDelta = comparacao?.rotulo ?? "vs mês anterior";
 
   // tick a cada 3 meses pra nao poluir o eixo com 34 pontos
   const tickValues = data.filter((_, i) => i % 3 === 0).map((m) => m.mes);
@@ -84,7 +97,7 @@ export function CompanyRevenueChart({ data }: { data: FaturamentoMes[] }) {
             </p>
             {delta !== null && (
               <p className={`text-xs font-semibold ${delta >= 0 ? "text-green-400" : "text-red-400"}`}>
-                {delta >= 0 ? "▲" : "▼"} {Math.abs(delta).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% vs mês anterior
+                {delta >= 0 ? "▲" : "▼"} {Math.abs(delta).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% {rotuloDelta}
               </p>
             )}
           </div>
