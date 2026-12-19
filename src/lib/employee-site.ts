@@ -3,6 +3,7 @@
 // funcionária (site institucional, IA) são montados a partir dele, nunca do nome.
 const WECAREMIDIAS_BASE = "https://www.wecaremidias.com.br";
 const IAWECARE_BASE = "https://iawecare.com.br";
+const LOJAWECARE_BASE = "https://lojawecare.com.br";
 
 export function getEmployeeWCode(fullName: string): string | null {
   const match = fullName.match(/^W(\d+)\b/i);
@@ -17,4 +18,9 @@ export function getEmployeeSiteUrl(fullName: string): string | null {
 export function getEmployeeAiUrl(fullName: string): string | null {
   const code = getEmployeeWCode(fullName);
   return code ? `${IAWECARE_BASE}/${code}` : null;
+}
+
+export function getEmployeeLojaUrl(fullName: string): string | null {
+  const code = getEmployeeWCode(fullName);
+  return code ? `${LOJAWECARE_BASE}/${code}` : null;
 }
