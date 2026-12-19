@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { todayInSaoPaulo } from "@/lib/date";
-import { expedienteDeHoje, formatarHora, relatorioDeHoje, resumoVendedora } from "@/lib/data/portal";
-import { ResumoCards } from "@/components/resumo-cards";
+import { expedienteDeHoje, formatarHora, painelVendedora, relatorioDeHoje } from "@/lib/data/portal";
+import { PainelVendedoraCards } from "@/components/painel-vendedora-cards";
 
 // "Ver como": mostra o painel do dia da vendedora como ela ve, so leitura.
 // Cada entrada fica registrada em portal_acessos_admin.
@@ -15,11 +14,10 @@ export default async function VerComoPage({ params }: { params: Promise<{ id: st
 
   await supabase.rpc("portal_registrar_ver_como", { p_alvo: id });
 
-  const hoje = todayInSaoPaulo();
-  const [expediente, relatorio, resumo] = await Promise.all([
+  const [expediente, relatorio, painel] = await Promise.all([
     expedienteDeHoje(id),
     relatorioDeHoje(id),
-    resumoVendedora(id, hoje, hoje),
+    painelVendedora(id, 1),
   ]);
 
   return (
@@ -42,7 +40,7 @@ export default async function VerComoPage({ params }: { params: Promise<{ id: st
         </p>
       </div>
 
-      {resumo && <ResumoCards resumo={resumo} />}
+      {painel && <PainelVendedoraCards painel={painel} />}
 
       <div className="card-glass p-5 text-sm text-muted">
         Os lembretes e clientes dela, exatamente como estão no painel dela, ficam em{" "}

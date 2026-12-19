@@ -1,7 +1,18 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
-import type { ContagemCores, ContatoCor, CorContato, Database, LembretesTelegram, PagamentosLinks, PortalResumo } from "@/lib/supabase/database.types";
+import type {
+  ContagemCores,
+  ContatoCor,
+  CorContato,
+  CustoIa,
+  Database,
+  LembretesTelegram,
+  MinhasVendas as MinhasVendasDados,
+  PagamentosLinks,
+  PainelVendedora,
+  PortalResumo,
+} from "@/lib/supabase/database.types";
 import { todayInSaoPaulo } from "@/lib/date";
 
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
@@ -18,6 +29,8 @@ export const MENSAGEM_ERRO: Record<string, string> = {
   dia_ja_fechado: "O dia de hoje já foi fechado e assinado.",
   relatorio_ja_assinado: "Esse relatório já foi assinado.",
   sem_permissao: "Sem permissão para isso.",
+  sem_telegram: "Ela ainda não ligou o Telegram (bot de avisos). Os cards não têm para onde ir.",
+  sem_cadastro: "Essa pessoa não tem cadastro de vendedora (código W).",
 };
 
 export function mensagemDeErro(codigo: string | null | undefined): string {
@@ -182,6 +195,43 @@ export async function pagamentosLinks(profileId: string, de: string, ate: string
 export async function lembretesTelegram(profileId: string, dias = 30, limite = 50): Promise<LembretesTelegram | null> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("portal_lembretes_telegram", { p_profile: profileId, p_dias: dias, p_limite: limite });
+  if (error) return null;
+  return data;
+}
+
+// ---- Painel da vendedora (migration 0018) ----
+
+// Periodos do painel: dias corridos de hoje para tras. "Hoje" = 1 dia.
+export const PERIODOS_PAINEL = [
+  { chave: "hoje", label: "Hoje", dias: 1 },
+  { chave: "7", label: "7 dias", dias: 7 },
+  { chave: "15", label: "15 dias", dias: 15 },
+  { chave: "30", label: "30 dias", dias: 30 },
+] as const;
+
+export type PeriodoPainel = (typeof PERIODOS_PAINEL)[number];
+
+export function periodoPainel(chave: string | undefined, padrao: PeriodoPainel["chave"] = "hoje"): PeriodoPainel {
+  return PERIODOS_PAINEL.find((p) => p.chave === chave) ?? PERIODOS_PAINEL.find((p) => p.chave === padrao)!;
+}
+
+export async function painelVendedora(profileId: string, dias: number): Promise<PainelVendedora | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("portal_painel_vendedora", { p_profile: profileId, p_dias: dias });
+  if (error) return null;
+  return data;
+}
+
+export async function minhasVendas(profileId: string, dias: number): Promise<MinhasVendasDados | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("portal_minhas_vendas", { p_profile: profileId, p_dias: dias });
+  if (error) return null;
+  return data;
+}
+
+export async function custoIa(de: string, ate: string): Promise<CustoIa | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("portal_custo_ia", { p_de: de, p_ate: ate });
   if (error) return null;
   return data;
 }

@@ -1,7 +1,9 @@
 import { requireProfile } from "@/lib/data/auth";
 import { getOwnSalesHistory, listOwnContactDateSummaries } from "@/lib/data/contacts";
 import { addDays, todayInSaoPaulo } from "@/lib/date";
-import { lembretesTelegram, pagamentosLinks } from "@/lib/data/portal";
+import Link from "next/link";
+import { lembretesTelegram, pagamentosLinks, painelVendedora, PERIODOS_PAINEL, periodoPainel } from "@/lib/data/portal";
+import { PainelVendedoraCards } from "@/components/painel-vendedora-cards";
 import { PageHeader } from "@/components/page-header";
 import { PagamentosLinks } from "@/components/pagamentos-links";
 import { TelegramLembretes } from "@/components/telegram-lembretes";
@@ -19,20 +21,24 @@ const PERIODOS_LINKS = [
   { chave: "30", label: "30 dias", dias: 29 },
 ] as const;
 
-export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ links?: string }> }) {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ links?: string; p?: string }> }) {
   const profile = await requireProfile();
-  const { links: linksParam } = await searchParams;
+  const { links: linksParam, p: periodoParam } = await searchParams;
+  const periodo = periodoPainel(periodoParam, "7");
   const periodoLinks = PERIODOS_LINKS.find((p) => p.chave === linksParam) ?? PERIODOS_LINKS[0];
   const hoje = todayInSaoPaulo();
-  const [dateSummaries, telegram, salesHistory, pagamentos] = await Promise.all([
+  const [dateSummaries, telegram, salesHistory, pagamentos, painel] = await Promise.all([
     listOwnContactDateSummaries(),
     lembretesTelegram(profile.id, 30, 100),
     getOwnSalesHistory(),
     pagamentosLinks(profile.id, addDays(hoje, -periodoLinks.dias), hoje),
+    painelVendedora(profile.id, periodo.dias),
   ]);
 
+  // Meta do mes: vendas registradas no nome dela (Financeiro + loja + IA WeCare).
+  // Sem o painel (ex.: sem codigo W), cai no jeito antigo (contatos marcados como "comprou").
   const now = new Date();
-  const monthToDateTotal = salesHistory
+  const monthToDateTotal = painel ? Number(painel.mes.vendas_valor) : salesHistory
     .filter((sale) => {
       const d = new Date(sale.converted_at);
       return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
@@ -47,6 +53,27 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         action={<NewContactModal />}
       />
 
+      {painel && (
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-bold text-foreground">Meu desempenho</h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <nav className="barra-vidro">
+                {PERIODOS_PAINEL.map((p) => (
+                  <Link key={p.chave} href={`?p=${p.chave}`} scroll={false} className={p.chave === periodo.chave ? "ativo" : ""}>
+                    {p.label}
+                  </Link>
+                ))}
+              </nav>
+              <Link href="/dashboard/vendas" className="btn-vidro btn-vidro-ativo">
+                Minhas vendas
+              </Link>
+            </div>
+          </div>
+          <PainelVendedoraCards painel={painel} />
+        </section>
+      )}
+
       <MonthlyGoal monthToDateTotal={monthToDateTotal} goal={profile.monthly_goal} />
 
       <MySalesChart entries={salesHistory} />
@@ -56,6 +83,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           dados={pagamentos}
           periodoAtivo={periodoLinks.chave}
           periodos={PERIODOS_LINKS.map((p) => ({ chave: p.chave, label: p.label, href: `?links=${p.chave}` }))}
+          telegram={{ profileId: profile.id, dias: periodoLinks.dias + 1 }}
         />
       )}
 

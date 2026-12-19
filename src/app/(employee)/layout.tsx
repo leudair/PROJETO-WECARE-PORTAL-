@@ -1,7 +1,7 @@
 import { requireProfile } from "@/lib/data/auth";
 import { logout } from "@/app/logout-action";
 import { Sidebar, type SidebarNavItem } from "@/components/sidebar";
-import { AiIcon, BellIcon, CrmIcon, MeetingIcon, OverviewIcon, ShowcaseIcon, SiteIcon, TelegramIcon } from "@/components/icons";
+import { AiIcon, BellIcon, CrmIcon, FinanceIcon, MeetingIcon, OverviewIcon, ShowcaseIcon, SiteIcon, TelegramIcon } from "@/components/icons";
 import { NoticeBanner } from "./notice-banner";
 import { getEmployeeAiUrl, getEmployeeSiteUrl } from "@/lib/employee-site";
 import { expedienteDeHoje, temCodigo } from "@/lib/data/portal";
@@ -16,6 +16,7 @@ export default async function EmployeeLayout({ children }: { children: React.Rea
   const diaAberto = possuiCodigo === null || Boolean(expediente);
 
   const navItems: SidebarNavItem[] = [
+    { href: "/dashboard/vendas", label: "Minhas vendas", icon: <FinanceIcon className="h-5 w-5" /> },
     { href: "/dashboard", label: "Meus contatos", icon: <OverviewIcon className="h-5 w-5" /> },
     { href: "/dashboard/fechar-dia", label: "Fechar o dia", icon: <BellIcon className="h-5 w-5" /> },
     // "Mensagens" (funil de lead) em stand-by — ver (admin)/layout.tsx
