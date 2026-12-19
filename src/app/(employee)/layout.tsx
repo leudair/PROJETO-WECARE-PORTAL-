@@ -1,16 +1,16 @@
 import { requireProfile } from "@/lib/data/auth";
 import { logout } from "@/app/logout-action";
+import { AgenteFlutuante } from "@/components/agente-flutuante";
 import { Sidebar, type SidebarNavItem } from "@/components/sidebar";
 import { AiIcon, BellIcon, CrmIcon, FinanceIcon, MeetingIcon, OverviewIcon, ShowcaseIcon, SiteIcon, TelegramIcon } from "@/components/icons";
 import { NoticeBanner } from "./notice-banner";
-import { getEmployeeAiUrl, getEmployeeSiteUrl } from "@/lib/employee-site";
+import { getEmployeeSiteUrl } from "@/lib/employee-site";
 import { expedienteDeHoje, temCodigo } from "@/lib/data/portal";
 import { AbrirDiaPortao } from "./abrir-dia-portao";
 
 export default async function EmployeeLayout({ children }: { children: React.ReactNode }) {
   const profile = await requireProfile();
   const mySiteUrl = getEmployeeSiteUrl(profile.full_name);
-  const myAiUrl = getEmployeeAiUrl(profile.full_name);
   // Painel abre travado: primeiro cria o codigo, depois assina para abrir o dia.
   const [possuiCodigo, expediente] = await Promise.all([temCodigo(), expedienteDeHoje(profile.id)]);
   const diaAberto = possuiCodigo === null || Boolean(expediente);
@@ -21,7 +21,7 @@ export default async function EmployeeLayout({ children }: { children: React.Rea
     { href: "/dashboard/fechar-dia", label: "Fechar o dia", icon: <BellIcon className="h-5 w-5" /> },
     // "Mensagens" (funil de lead) em stand-by — ver (admin)/layout.tsx
     ...(mySiteUrl ? [{ href: mySiteUrl, label: "Meu site", icon: <SiteIcon className="h-5 w-5" />, external: true }] : []),
-    { href: myAiUrl, label: "IA WeCare", icon: <AiIcon className="h-5 w-5" />, external: true },
+    { href: "/dashboard/ia", label: "IA WeCare", icon: <AiIcon className="h-5 w-5" /> },
     { href: "https://t.me/agenciawecare_bot", label: "Bot de avisos", icon: <TelegramIcon className="h-5 w-5" />, external: true },
     // Agente conectado na plataforma (selecionar clientes por criterio, ver vendas da IA, etc) — ainda nao existe.
     { href: "#", label: "Agente", icon: <AiIcon className="h-5 w-5" />, disabled: true },
@@ -45,6 +45,7 @@ export default async function EmployeeLayout({ children }: { children: React.Rea
           )}
         </div>
       </main>
+      <AgenteFlutuante />
     </div>
   );
 }
