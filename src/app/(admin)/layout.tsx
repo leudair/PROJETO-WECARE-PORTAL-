@@ -1,5 +1,6 @@
 import { requireAdmin } from "@/lib/data/auth";
 import { logout } from "@/app/logout-action";
+import { AgenteFlutuante } from "@/components/agente-flutuante";
 import { Sidebar, type SidebarNavItem } from "@/components/sidebar";
 import {
   AiIcon,
@@ -16,7 +17,7 @@ import {
   SiteIcon,
   TelegramIcon,
 } from "@/components/icons";
-import { getEmployeeAiUrl, getEmployeeSiteUrl } from "@/lib/employee-site";
+import { getEmployeeSiteUrl } from "@/lib/employee-site";
 import { ReuniaoPanel } from "./admin/reuniao/ReuniaoPanel";
 
 const ROLE_LABEL: Record<string, string> = {
@@ -27,7 +28,6 @@ const ROLE_LABEL: Record<string, string> = {
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const profile = await requireAdmin();
   const mySiteUrl = getEmployeeSiteUrl(profile.full_name);
-  const myAiUrl = getEmployeeAiUrl(profile.full_name);
 
   const navItems: SidebarNavItem[] = [
     { href: "/admin", label: "Visão geral", icon: <OverviewIcon className="h-5 w-5" /> },
@@ -43,7 +43,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     // "Mensagens" (funil de lead) em stand-by — pedido pra tirar do menu sem
     // apagar a tela/dados, pra religar depois se decidirem usar.
     ...(mySiteUrl ? [{ href: mySiteUrl, label: "Meu site", icon: <SiteIcon className="h-5 w-5" />, external: true }] : []),
-    { href: myAiUrl, label: "IA WeCare", icon: <AiIcon className="h-5 w-5" />, external: true },
+    { href: "/admin/ia", label: "IA WeCare", icon: <AiIcon className="h-5 w-5" /> },
     { href: "https://radar.portalwecare.com.br", label: "Análise de perfil", icon: <RadarIcon className="h-5 w-5" />, external: true },
     // Abaixo do Radar, a pedido: CRM da equipe, com acesso de W1 ao ultimo W cadastrado.
     { href: "/admin/crm", label: "CRM da equipe", icon: <CrmIcon className="h-5 w-5" /> },
@@ -61,6 +61,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <main className="min-w-0 flex-1 px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
         <div className="mx-auto max-w-7xl">{children}</div>
       </main>
+      <AgenteFlutuante />
     </div>
   );
 }

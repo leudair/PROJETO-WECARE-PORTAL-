@@ -14,6 +14,7 @@ const cspHeader = `
   img-src 'self' data: https://emokgiirltpbucyrzjxy.supabase.co;
   font-src 'self' https://emokgiirltpbucyrzjxy.supabase.co;
   connect-src 'self' https://emokgiirltpbucyrzjxy.supabase.co;
+  frame-src 'self' https://iawecare.com.br;
   object-src 'none';
   base-uri 'self';
   form-action 'self';
