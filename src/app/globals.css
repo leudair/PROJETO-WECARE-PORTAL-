@@ -230,3 +230,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .robo-flutua, .robo-pulso { animation: none; }
 }
+
+@media print {
+  .no-print { display: none !important; }
+}

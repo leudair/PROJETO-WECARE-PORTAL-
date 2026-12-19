@@ -2,7 +2,7 @@ import { requireProfile } from "@/lib/data/auth";
 import { logout } from "@/app/logout-action";
 import { AgenteFlutuante } from "@/components/agente-flutuante";
 import { Sidebar, type SidebarNavItem } from "@/components/sidebar";
-import { AiIcon, BellIcon, CrmIcon, FinanceIcon, MeetingIcon, OverviewIcon, ShowcaseIcon, SiteIcon, TelegramIcon } from "@/components/icons";
+import { AiIcon, BellIcon, CrmIcon, RadarIcon, FinanceIcon, MeetingIcon, OverviewIcon, ShowcaseIcon, SiteIcon, TelegramIcon } from "@/components/icons";
 import { NoticeBanner } from "./notice-banner";
 import { getEmployeeSiteUrl } from "@/lib/employee-site";
 import { expedienteDeHoje, temCodigo } from "@/lib/data/portal";
@@ -26,6 +26,7 @@ export default async function EmployeeLayout({ children }: { children: React.Rea
     // Agente conectado na plataforma (selecionar clientes por criterio, ver vendas da IA, etc) — ainda nao existe.
     { href: "#", label: "Agente", icon: <AiIcon className="h-5 w-5" />, disabled: true },
     { href: "#", label: "Reunião", icon: <MeetingIcon className="h-5 w-5" />, disabled: true },
+    { href: "/dashboard/analise", label: "Análise de perfil", icon: <RadarIcon className="h-5 w-5" />, matchPrefix: true },
     { href: "/crm", label: "CRM", icon: <CrmIcon className="h-5 w-5" /> },
     { href: "/dashboard/vitrine", label: "Vitrine de Sites", icon: <ShowcaseIcon className="h-5 w-5" /> },
   ];
