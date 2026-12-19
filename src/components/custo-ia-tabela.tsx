@@ -19,7 +19,15 @@ function corPct(p: number | null) {
 }
 
 // So CEO: quanto a IA (tokens) custou por vendedora e quanto isso pesa no faturamento dela.
-export function CustoIaTabela({ dados, periodoAtivo }: { dados: CustoIa; periodoAtivo: "semana" | "mes" }) {
+export function CustoIaTabela({
+  dados,
+  periodoAtivo,
+  extraQuery = "",
+}: {
+  dados: CustoIa;
+  periodoAtivo: "semana" | "mes";
+  extraQuery?: string;
+}) {
   const total = dados.linhas.reduce(
     (t, l) => ({ fat: t.fat + Number(l.faturamento), brl: t.brl + Number(l.custo_brl), usd: t.usd + Number(l.custo_usd) }),
     { fat: 0, brl: 0, usd: 0 },
@@ -36,10 +44,10 @@ export function CustoIaTabela({ dados, periodoAtivo }: { dados: CustoIa; periodo
           </p>
         </div>
         <nav className="barra-vidro">
-          <Link href="?ia=semana" scroll={false} className={periodoAtivo === "semana" ? "ativo" : ""}>
+          <Link href={`?ia=semana${extraQuery}`} scroll={false} className={periodoAtivo === "semana" ? "ativo" : ""}>
             Últimos 7 dias
           </Link>
-          <Link href="?ia=mes" scroll={false} className={periodoAtivo === "mes" ? "ativo" : ""}>
+          <Link href={`?ia=mes${extraQuery}`} scroll={false} className={periodoAtivo === "mes" ? "ativo" : ""}>
             Este mês
           </Link>
         </nav>
