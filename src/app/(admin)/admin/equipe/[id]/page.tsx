@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { addDays, todayInSaoPaulo } from "@/lib/date";
-import { getEmployeeSiteUrl } from "@/lib/employee-site";
+import { getEmployeeSiteUrl, getEmployeeLojaUrl } from "@/lib/employee-site";
 import {
   expedientesDaVendedora,
   formatarHora,
@@ -53,6 +53,7 @@ export default async function FichaVendedoraPage({
     pagamentosLinks(id, de, ate, 300),
   ]);
   const siteUrl = getEmployeeSiteUrl(profile.full_name);
+  const lojaUrl = getEmployeeLojaUrl(profile.full_name);
 
   return (
     <div className="space-y-6">
@@ -80,7 +81,11 @@ export default async function FichaVendedoraPage({
             <Link href={`/admin/crm?v=${id}`} className="btn-vidro">
               CRM dela
             </Link>
-            <span className="btn-vidro cursor-default opacity-50" title="Em breve">Loja online (em breve)</span>
+            {lojaUrl && (
+              <a href={lojaUrl} target="_blank" rel="noreferrer" className="btn-vidro">
+                Loja online
+              </a>
+            )}
           </div>
         </div>
       </div>
