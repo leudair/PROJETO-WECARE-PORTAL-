@@ -14,6 +14,7 @@ import type {
   PortalResumo,
   VisaoGeral,
   Investidor,
+  EquipeResumo,
 } from "@/lib/supabase/database.types";
 import { todayInSaoPaulo } from "@/lib/date";
 
@@ -250,6 +251,14 @@ export async function visaoGeral(ano: number): Promise<VisaoGeral | null> {
 export async function investidor(): Promise<Investidor | null> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("portal_investidor");
+  if (error) return null;
+  return data;
+}
+
+// Central da equipe: vendas do mes x mesmas datas do mes anterior, custo de IA e atividade.
+export async function equipeResumo(): Promise<EquipeResumo | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("portal_equipe_resumo");
   if (error) return null;
   return data;
 }

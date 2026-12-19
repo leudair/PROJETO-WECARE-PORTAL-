@@ -935,6 +935,7 @@ export interface Database {
       portal_custo_ia: { Args: { p_de: string; p_ate: string }; Returns: CustoIa };
       portal_visao_geral: { Args: { p_ano: number }; Returns: VisaoGeral };
       portal_investidor: { Args: Record<PropertyKey, never>; Returns: Investidor };
+      portal_equipe_resumo: { Args: Record<PropertyKey, never>; Returns: EquipeResumo };
       get_weekly_leaderboard: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -950,3 +951,20 @@ export interface Database {
     CompositeTypes: Record<string, never>;
   };
 }
+
+// Central da equipe (/admin/employees): resumo por acesso do portal (portal_equipe_resumo).
+export type EquipePessoa = {
+  vendas: number | null;
+  qtd: number | null;
+  vendas_ant: number | null;
+  custo_ia: number | null;
+  ultima_venda: string | null;
+  ultimo_acesso: string | null;
+};
+export type EquipeResumo = {
+  de: string;
+  ate: string;
+  de_ant: string;
+  ate_ant: string;
+  pessoas: Record<string, EquipePessoa>;
+};
