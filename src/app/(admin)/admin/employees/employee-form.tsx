@@ -22,9 +22,7 @@ export function EmployeeForm({ canCreateManager }: { canCreateManager: boolean }
   const [password, setPassword] = useState("");
 
   return (
-    <form action={formAction} className="card-glass space-y-4 p-6">
-      <h2 className="text-sm font-bold text-foreground">Novo acesso</h2>
-
+    <form action={formAction} className="space-y-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-1">
           <label className="text-xs font-medium text-foreground">Nome</label>

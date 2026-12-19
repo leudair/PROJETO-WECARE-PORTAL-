@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import { updateEmployeeAction } from "./actions";
 
-export function EditEmployeeButton({
+export function EditEmployeeForm({
   employeeId,
   fullName,
   email,
@@ -11,6 +11,7 @@ export function EditEmployeeButton({
   role,
   monthlyGoal,
   canSetElevatedRole,
+  onDone,
 }: {
   employeeId: string;
   fullName: string;
@@ -19,59 +20,51 @@ export function EditEmployeeButton({
   role: string;
   monthlyGoal: number | null;
   canSetElevatedRole: boolean;
+  onDone: () => void;
 }) {
-  const [open, setOpen] = useState(false);
   const [state, formAction, pending] = useActionState(updateEmployeeAction, undefined);
 
-  if (!open) {
-    return (
-      <button type="button" onClick={() => setOpen(true)} className="text-xs text-primary hover:underline">
-        Editar
-      </button>
-    );
-  }
-
   return (
-    <form action={formAction} className="w-56 space-y-2 rounded-md border border-border bg-surface-2 p-2">
+    <form action={formAction} className="space-y-3">
       <input type="hidden" name="employeeId" value={employeeId} />
 
       <div className="space-y-0.5">
-        <label className="text-[10px] uppercase text-muted">Nome</label>
+        <label className="text-xs font-medium text-muted">Nome</label>
         <input
           name="fullName"
           defaultValue={fullName}
           required
-          className="w-full rounded-md border border-border px-2 py-1 text-xs"
+          className="w-full rounded-md border border-border px-3 py-2 text-sm"
         />
       </div>
 
       <div className="space-y-0.5">
-        <label className="text-[10px] uppercase text-muted">Email</label>
+        <label className="text-xs font-medium text-muted">Email</label>
         <input
           type="email"
           name="email"
           defaultValue={email}
           required
-          className="w-full rounded-md border border-border px-2 py-1 text-xs"
+          className="w-full rounded-md border border-border px-3 py-2 text-sm"
         />
       </div>
 
       <div className="space-y-0.5">
-        <label className="text-[10px] uppercase text-muted">WhatsApp</label>
+        <label className="text-xs font-medium text-muted">WhatsApp</label>
         <input
           name="whatsappNumber"
           defaultValue={whatsappNumber}
           required
-          className="w-full rounded-md border border-border px-2 py-1 text-xs"
+          className="w-full rounded-md border border-border px-3 py-2 text-sm"
         />
       </div>
 
       <div className="space-y-0.5">
-        <label className="text-[10px] uppercase text-muted">Papel</label>
+        <label className="text-xs font-medium text-muted">Papel</label>
         <select
           name="role"
           defaultValue={role}
-          className="w-full rounded-md border border-border px-2 py-1 text-xs"
+          className="w-full rounded-md border border-border px-3 py-2 text-sm"
         >
           <option value="employee">Funcionário</option>
           {canSetElevatedRole && <option value="manager">Gerente</option>}
@@ -80,7 +73,7 @@ export function EditEmployeeButton({
       </div>
 
       <div className="space-y-0.5">
-        <label className="text-[10px] uppercase text-muted">Meta mensal (R$, opcional)</label>
+        <label className="text-xs font-medium text-muted">Meta mensal (R$, opcional)</label>
         <input
           type="number"
           name="monthlyGoal"
@@ -88,18 +81,18 @@ export function EditEmployeeButton({
           step="0.01"
           defaultValue={monthlyGoal ?? ""}
           placeholder="Sem meta definida"
-          className="w-full rounded-md border border-border px-2 py-1 text-xs"
+          className="w-full rounded-md border border-border px-3 py-2 text-sm"
         />
       </div>
 
       <div className="space-y-0.5">
-        <label className="text-[10px] uppercase text-muted">Nova senha (opcional)</label>
+        <label className="text-xs font-medium text-muted">Nova senha (opcional)</label>
         <input
           type="text"
           name="password"
           placeholder="Deixe em branco pra manter"
           minLength={8}
-          className="w-full rounded-md border border-border px-2 py-1 text-xs"
+          className="w-full rounded-md border border-border px-3 py-2 text-sm"
         />
       </div>
 
@@ -107,11 +100,11 @@ export function EditEmployeeButton({
         <button
           type="submit"
           disabled={pending}
-          className="rounded-md bg-primary px-2 py-1 text-xs text-primary-foreground disabled:opacity-50"
+          className="btn-glossy rounded-lg px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50"
         >
-          {pending ? "..." : "Salvar"}
+          {pending ? "Salvando..." : "Salvar"}
         </button>
-        <button type="button" onClick={() => setOpen(false)} className="text-xs text-muted hover:text-foreground">
+        <button type="button" onClick={onDone} className="text-sm text-muted hover:text-foreground">
           Cancelar
         </button>
       </div>
