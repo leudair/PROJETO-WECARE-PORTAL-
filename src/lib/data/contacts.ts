@@ -43,12 +43,17 @@ export const DEFAULT_LEAD_INTEREST_VALUE = 50;
 // disponível na hora, sem esperar o Financeiro lançar a semana.
 export async function getOwnSalesHistory() {
   const profile = await requireProfile();
+  return getSalesHistoryFor(profile.id);
+}
+
+// Mesmo dado de getOwnSalesHistory, para o "Ver como" do CEO (RLS: admin le os contatos de todas).
+export async function getSalesHistoryFor(ownerId: string) {
   const supabase = await createClient();
 
   const { data, error } = await supabase
     .from("contacts")
     .select("name, last_purchase_value, converted_at")
-    .eq("owner_id", profile.id)
+    .eq("owner_id", ownerId)
     .eq("converted", true)
     .order("converted_at", { ascending: false });
 
@@ -79,12 +84,16 @@ export async function listOwnContacts() {
 // e ve so os lembretes daquela data.
 export async function listOwnContactDateSummaries() {
   const profile = await requireProfile();
+  return listContactDateSummariesFor(profile.id);
+}
+
+export async function listContactDateSummariesFor(ownerId: string) {
   const supabase = await createClient();
 
   const { data, error } = await supabase
     .from("contacts")
     .select("next_contact_date, contact_type")
-    .eq("owner_id", profile.id)
+    .eq("owner_id", ownerId)
     .order("next_contact_date", { ascending: true });
 
   if (error) throw error;
